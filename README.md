@@ -6,7 +6,7 @@ Signed, patient-carried laboratory orders with HL7 FHIR R4 and LOINC. A doctor i
 
 This is an open-science practice project: it runs locally on synthetic data only and is not meant for production. The design and its sources are in [`research/`](research/) (claims ledger, design decisions, paper).
 
-To cite it, use the Zenodo archive: [10.5281/zenodo.25022858](https://doi.org/10.5281/zenodo.25022858) for every version, or a version DOI: [10.5281/zenodo.25023220](https://doi.org/10.5281/zenodo.25023220) for v1.1.0 (adds the Spanish version of the paper), [10.5281/zenodo.25022859](https://doi.org/10.5281/zenodo.25022859) for v1.0.0. `CITATION.cff` holds the same metadata.
+The paper (English and Spanish PDFs) is a preprint on Zenodo: [10.5281/zenodo.25024100](https://doi.org/10.5281/zenodo.25024100). To cite the code, use the Zenodo software archive: [10.5281/zenodo.25022858](https://doi.org/10.5281/zenodo.25022858) for every version, or a version DOI: [10.5281/zenodo.25023220](https://doi.org/10.5281/zenodo.25023220) for v1.1.0 (adds the Spanish version of the paper), [10.5281/zenodo.25022859](https://doi.org/10.5281/zenodo.25022859) for v1.0.0. `CITATION.cff` holds the same metadata.
 
 The doctors' web app (Nuxt SPA: enrolment, new order, signing, QR) is a separate repository: [lab-orders-fhir-web-public](https://github.com/MrT-coder/lab-orders-fhir-web-public). This service is its API.
 

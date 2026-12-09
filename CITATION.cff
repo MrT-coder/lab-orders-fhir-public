@@ -32,3 +32,20 @@ keywords:
   - SMART Health Links
   - OpenELIS
   - Ecuador
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Signed, Patient-Carried Laboratory Orders with HL7 FHIR and LOINC: A Proof of Concept and Evaluation on Synthetic Data for Private Practice in Ecuador"
+  authors:
+    - family-names: "Morales Llanganate"
+      given-names: "Josue Bladimir"
+      orcid: "https://orcid.org/0009-0004-2687-2314"
+      affiliation: "Independent researcher, Ecuador"
+  doi: "10.5281/zenodo.25024100"
+  publisher:
+    name: "Zenodo"
+  year: 2026
+  month: 12
+  languages:
+    - en
+    - es
