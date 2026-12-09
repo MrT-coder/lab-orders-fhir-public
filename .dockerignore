@@ -1,0 +1,12 @@
+target/
+var/
+odd/
+research/
+.git/
+.atl/
+.codegraph/
+.idea/
+.vscode/
+*.p12
+*.pfx
+.env

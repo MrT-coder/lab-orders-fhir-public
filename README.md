@@ -32,6 +32,29 @@ mvn test
 
 The tests use synthetic orders and validate the issued document against base FHIR R4 with the HAPI validator. Interop tests are skipped unless their environment is set: two against a real FirmaSegura signer (`FIRMASEGURA_URL`, `FIRMASEGURA_P12`, `FIRMASEGURA_P12_PASSWORD`) and one against a real FHIR store (`LAB_FHIR_URL`).
 
+## Run the whole proof of concept
+
+Needs Docker (with Compose v2) and `openssl`. Synthetic data only.
+
+```sh
+echo "LABORDERS_VAULT_PEPPER=$(openssl rand -base64 32)" > .env   # once; Compose reads .env (git-ignored)
+docker compose up -d --build
+```
+
+The vault pepper has no default: without it Compose refuses to start and names the variable. Keep the same `.env` while the data lives, since a new pepper makes sealed certificates unreadable. If port 5432 is taken, add `LABORDERS_DB_PORT=55432` to `.env`; the other host ports (3000, 18080, 18081, 8090) are fixed. The lab FHIR store needs about 20 s after start-up before it answers.
+
+| Service | URL | What it is |
+|---|---|---|
+| `spa` | http://localhost:3000 | Doctor web app, built from [lab-orders-fhir-web-public](https://github.com/MrT-coder/lab-orders-fhir-web-public) |
+| `issuer` | http://localhost:18080 | Issuing API (Swagger UI at `/swagger-ui/index.html`) |
+| `receiver` | http://localhost:18081/receiver | Lab receiver page: scan or paste a link |
+| `lab-fhir` | http://localhost:8090/fhir | The lab's FHIR store (HAPI), where received orders land |
+| `postgres` | `127.0.0.1:5432` | Doctor accounts and vault (`LABORDERS_DB_PORT` changes the published port) |
+
+A walk through: sign up in the SPA, enrol your own certificate (any PKCS#12, for example with a JDK `keytool -genkeypair -keyalg RSA -storetype PKCS12 -keystore doctor.p12 -dname "CN=Demo Doctor"`) under a vault passphrase, add a patient, create an order, sign it, and paste the `shlink:/` link (or a photo of the QR) on the receiver page. The order appears as a `Task` with `status=requested` in `lab-fhir`, the shape OpenELIS imports.
+
+Signing uses the local demo signer unless the FirmaSegura variables are set (see "Signing provider" and "Transactional signature" below). OpenELIS is not part of this compose: point an OpenELIS install at `lab-fhir` as its remote FHIR source (OpenELIS needs HTTPS for it; see `research/openelis-evidence/`). `SPA_CONTEXT` builds the SPA from a local checkout instead of GitHub. Stop with `docker compose down` (add `-v` to delete the data).
+
 ## Run
 
 ```sh

@@ -1,4 +1,9 @@
-# Local development database for the doctor accounts: docker compose up -d postgres
+# The whole proof of concept on one machine, synthetic data only:
+#   echo "LABORDERS_VAULT_PEPPER=$(openssl rand -base64 32)" > .env   # once
+#   docker compose up -d --build
+# Doctor SPA http://localhost:3000, issuing API http://localhost:18080 (Swagger UI /swagger-ui/index.html),
+# lab receiver http://localhost:18081, lab FHIR store http://localhost:8090/fhir.
+# Only the database for local development: docker compose up -d postgres
 services:
   postgres:
     image: postgres:17-alpine
@@ -7,7 +12,8 @@ services:
       POSTGRES_USER: laborders
       POSTGRES_PASSWORD: ${LABORDERS_DB_PASSWORD:-laborders}
     ports:
-      - "127.0.0.1:5432:5432"
+      # Published only for local development of the service; set LABORDERS_DB_PORT if 5432 is taken.
+      - "127.0.0.1:${LABORDERS_DB_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -16,5 +22,62 @@ services:
       timeout: 3s
       retries: 10
 
+  # Issuing service: doctor accounts, vault, orders, signing, SHL files.
+  issuer:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LABORDERS_DB_URL: jdbc:postgresql://postgres:5432/laborders
+      LABORDERS_DB_PASSWORD: ${LABORDERS_DB_PASSWORD:-laborders}
+      LABORDERS_VAULT_PEPPER: ${LABORDERS_VAULT_PEPPER:?set LABORDERS_VAULT_PEPPER, for example export LABORDERS_VAULT_PEPPER="$(openssl rand -base64 32)"}
+      LABORDERS_CORS_ORIGINS: http://localhost:3000
+      LABORDERS_SIGNING_URL_TEMPLATE: http://localhost:3000/orders/{id}/sign
+      # The receiver downloads SHL files server-side, so links name the issuer on the compose network.
+      LABORDERS_SHL_BASE_URL: http://issuer:8080/shl
+      LABORDERS_SHL_STORE_DIR: /app/var/shl
+      # Local demo signer by default; set these to use FirmaSegura (see README).
+      LABORDERS_SIGNING_PROVIDER: ${LABORDERS_SIGNING_PROVIDER:-local}
+      LABORDERS_FIRMASEGURA_BASE_URL: ${LABORDERS_FIRMASEGURA_BASE_URL:-}
+      LABORDERS_FIRMASEGURA_TRANSACTIONAL_URL: ${LABORDERS_FIRMASEGURA_TRANSACTIONAL_URL:-}
+      LABORDERS_FIRMASEGURA_TOKEN: ${LABORDERS_FIRMASEGURA_TOKEN:-}
+      LABORDERS_OPENMRS_BASE_URL: ${LABORDERS_OPENMRS_BASE_URL:-}
+      LABORDERS_OPENMRS_USERNAME: ${LABORDERS_OPENMRS_USERNAME:-}
+      LABORDERS_OPENMRS_PASSWORD: ${LABORDERS_OPENMRS_PASSWORD:-}
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - shl-files:/app/var/shl
+
+  # Doctor web app, built from its public repository (set SPA_CONTEXT to a local checkout instead).
+  spa:
+    build:
+      context: ${SPA_CONTEXT:-https://github.com/MrT-coder/lab-orders-fhir-web-public.git#main}
+      args:
+        NUXT_PUBLIC_API_BASE: http://localhost:18080
+    depends_on:
+      - issuer
+    ports:
+      - "127.0.0.1:3000:80"
+
+  # The lab's own FHIR store, where received orders land in the shape OpenELIS imports.
+  lab-fhir:
+    image: hapiproject/hapi:v7.4.0
+    ports:
+      - "127.0.0.1:8090:8080"
+
+  # Lab receiver page: scan or paste a link, verify the signed order, write it to lab-fhir.
+  receiver:
+    build: .
+    depends_on:
+      - lab-fhir
+    environment:
+      SPRING_PROFILES_ACTIVE: receiver
+      LABORDERS_RECEIVER_FHIR_URL: http://lab-fhir:8080/fhir
+    ports:
+      - "127.0.0.1:18081:8081"
+
 volumes:
   postgres-data:
+  shl-files:
