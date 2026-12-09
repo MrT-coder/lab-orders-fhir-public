@@ -5,11 +5,16 @@ the content package source, and Jira (JQL text searches). Server: Ref App 3.8.0,
 
 | # | Observation | Verdict | Where it comes from |
 |---|---|---|---|
-| A | SNOMED CT system sent as `http://snomed.info/sct/` | **Report** | `openmrs-content-referenceapplication`, `configuration/backend_configuration/fhirconceptsources/fhirconceptsources.csv` (unchanged on main since "Initial version", 2024-12-09) |
-| B | `Task?based-on=<id>` without a type ignores the filter | **Report** | fhir2 `FhirTaskDaoImpl.validReferenceParam` (master) |
+| A | SNOMED CT system sent as `http://snomed.info/sct/` | **Reported**: O3-6448 (open) | `openmrs-content-referenceapplication`, `configuration/backend_configuration/fhirconceptsources/fhirconceptsources.csv` (unchanged on main since "Initial version", 2024-12-09) |
+| B | `Task?based-on=<id>` without a type ignores the filter | **Reported, closed as intended**: FM2-716 | fhir2 `FhirTaskDaoImpl.validReferenceParam` (master) |
 | C | `urgency` not mapped to `ServiceRequest.priority` | Already fixed | FM2-706, closed, fix version 4.4.0 (not released; 4.3.0 is the latest tag) |
 | D | Demo `Task.basedOn.reference` is a bare id | Do not report | `referencedemodata` 2.7.0 `DemoOrderGenerator` writes it; FM2-700 (4.3.0) made search tolerate that stored shape on purpose |
 | E | `accessionNumber` not in FHIR | Feature request at most | Not mapped anywhere in fhir2; no Jira found. Not a bug: FHIR has no field it must go to |
+
+Status update 2026-12-09: A was filed as O3-6448 (open, "Needs Assessment"). B was filed as FM2-716;
+maintainers closed it on 2026-12-09 as intended behaviour: `Type/id` is the supported form for
+reference searches, so a bare id is not a supported input. Both were announced in
+https://talk.openmrs.org/t/50692. B is kept below as a record of the observation, not as an open defect.
 
 ## A. SNOMED CT system URI has a trailing slash
 
