@@ -4,6 +4,8 @@ Signed, patient-carried laboratory orders with HL7 FHIR R4 and LOINC. A doctor i
 
 This is an open-science practice project: it runs locally on synthetic data only and is not meant for production. The design and its sources are in [`research/`](research/) (claims ledger, design decisions, paper draft).
 
+The doctors' web app (Nuxt SPA: enrolment, new order, signing, QR) is a separate repository: [lab-orders-fhir-web-public](https://github.com/MrT-coder/lab-orders-fhir-web-public). This service is its API.
+
 ## Status
 
 Build plan steps 1 to 4 of 6 are done: the order model with LOINC mapping, signing, the SMART Health Link issuer, and the lab receiver.
