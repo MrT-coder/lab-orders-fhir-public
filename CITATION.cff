@@ -8,6 +8,14 @@ authors:
     given-names: "Josue Bladimir"
     orcid: "https://orcid.org/0009-0004-2687-2314"
     affiliation: "Independent researcher, Ecuador"
+doi: "10.5281/zenodo.25022858"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25022858"
+    description: "Concept DOI: all versions"
+  - type: doi
+    value: "10.5281/zenodo.25022859"
+    description: "Version 1.0.0"
 repository-code: "https://github.com/MrT-coder/lab-orders-fhir-public"
 license: Apache-2.0
 version: "1.0.0"

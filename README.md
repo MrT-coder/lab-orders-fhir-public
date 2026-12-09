@@ -1,8 +1,12 @@
 # lab-orders-fhir
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25022858.svg)](https://doi.org/10.5281/zenodo.25022858)
+
 Signed, patient-carried laboratory orders with HL7 FHIR R4 and LOINC. A doctor issues an order, the patient carries it as a QR code, and any laboratory can verify it and import it into its own system.
 
-This is an open-science practice project: it runs locally on synthetic data only and is not meant for production. The design and its sources are in [`research/`](research/) (claims ledger, design decisions, paper draft).
+This is an open-science practice project: it runs locally on synthetic data only and is not meant for production. The design and its sources are in [`research/`](research/) (claims ledger, design decisions, paper).
+
+To cite it, use the Zenodo archive: [10.5281/zenodo.25022858](https://doi.org/10.5281/zenodo.25022858) for every version, or [10.5281/zenodo.25022859](https://doi.org/10.5281/zenodo.25022859) for v1.0.0. `CITATION.cff` holds the same metadata.
 
 The doctors' web app (Nuxt SPA: enrolment, new order, signing, QR) is a separate repository: [lab-orders-fhir-web-public](https://github.com/MrT-coder/lab-orders-fhir-web-public). This service is its API.
 
