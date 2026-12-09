@@ -1,0 +1,914 @@
+\documentclass[11pt,a4paper]{article}
+
+% Language: Spanish translation of main.tex (config.md); same cite keys, claims and numbers.
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{hyperref}
+\usepackage{xurl}
+\emergencystretch=3em
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs}
+
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{../refs.bib}
+
+\title{Órdenes de laboratorio firmadas y portadas por el paciente con HL7 FHIR y LOINC:\\
+Una prueba de concepto y su evaluación con datos sintéticos para la práctica privada en Ecuador}
+\author{Josue Bladimir Morales Llanganate\\
+  \small Investigador independiente, Ecuador\\
+  \small ORCID: \href{https://orcid.org/0009-0004-2687-2314}{0009-0004-2687-2314}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En la práctica privada en Ecuador, las órdenes de laboratorio suelen circular en papel y el laboratorio vuelve a digitar cada examen en su propio sistema. No encontramos ninguna descripción técnica publicada de un intercambio digital de tales órdenes entre clínicas y laboratorios independientes en el país. Construimos una prueba de concepto en la que un médico emite una orden como documento HL7 FHIR R4 con códigos de examen LOINC, firmado con XAdES y PAdES, y entrega al paciente un SMART Health Link como código QR. El receptor del laboratorio verifica la firma y escribe la orden en un servidor FHIR que un OpenELIS Global sin modificar importa. Con datos sintéticos, el documento firmado no tuvo errores de validación FHIR R4, 27 de 30 exámenes de la clínica fueron ordenables con mapeos a LOINC revisados, y las 9 alteraciones del contenido firmado fueron rechazadas. Importar una orden de 20 exámenes requirió de 10 a 11 entradas en lugar de 31. Un médico sin certificado obtuvo una orden firmada en una mediana de 81 s. Las principales limitaciones son que no participaron médicos ni laboratorios reales, que OpenELIS por defecto importa solo 4 de 27 exámenes, que una orden íntegramente refirmada por un extraño aún se verifica, y que el estatus legal de la firma está abierto.
+\end{abstract}
+
+\section{Introducción}
+\label{sec:intro}
+% Claims: C1, C2, C3 (secondary, attributed), C4, C5, C7. P1 framing is ours.
+
+Cuando un médico que no dispone de un sistema electrónico de órdenes solicita
+exámenes de laboratorio, la orden suele salir de la consulta en papel. El
+paciente la lleva a un laboratorio, y el laboratorio vuelve a digitar cada
+examen en su propio sistema de información. Una orden con veinte exámenes
+significa veinte entradas manuales, cada una con la posibilidad de un error de
+transcripción, y la libertad del paciente para elegir laboratorio depende de
+una hoja de papel que cualquier laboratorio puede leer pero que ningún sistema
+puede importar. Este artículo estudia esa brecha para la práctica privada en
+Ecuador. El planteamiento es nuestro: no encontramos ninguna medición publicada
+del esfuerzo de transcripción ni de las tasas de error en este contexto, y no
+afirmamos ninguna.
+
+La evidencia sobre cómo circulan realmente las órdenes de laboratorio en
+Ecuador es escasa. En un hospital público estudiado en 2019, el médico llenaba
+un formulario de solicitud con los datos del paciente, la prioridad y los
+exámenes, y daba al paciente instrucciones verbales, a veces escritas en
+papel~\autocite{villegas2019hl7fhir}. El Ministerio de Salud Pública afirma que
+los Acuerdos Ministeriales 1190 y 0009 respaldan el uso de los estándares HL7
+en todos los prestadores públicos del sistema nacional de
+salud~\autocite{msp2023agenda}, y su agenda de salud digital para 2023--2027
+prevé un sistema de información de laboratorio construido sobre estándares de
+interoperabilidad y un sistema de firma electrónica para los documentos de la
+historia clínica~\autocite{msp2023agenda}. Estos son planes para el sector
+público; nada dicen sobre las órdenes que salen de la práctica privada.
+% C37, C38 (C3 kept as secondary: sources disagree on the year of 1190).
+Los datos abiertos públicos del Ministerio de Salud Pública no muestran qué se
+solicita: el conjunto de datos de 2020 cuenta los exámenes de laboratorio en un
+único campo por provincia, cantón y servicio, sin desglose por examen y sin
+sistema de codificación~\autocite{msp2022labexams}.
+
+El trabajo previo más cercano en Ecuador construyó un sistema de laboratorio
+sobre HL7 FHIR para un hospital público, pero intercambia resultados, no
+órdenes, y su intercambio entre dos establecimientos usó un segundo
+establecimiento simulado que ejecutaba la misma
+aplicación~\autocite{villegas2019hl7fhir,villegas2019article}. En la práctica
+privada, un reportaje de prensa describe una plataforma comercial que conecta a
+los médicos con farmacias, aseguradoras y redes de
+laboratorios~\autocite{vistazo2026reliv}, pero no nombra ningún estándar ni da
+ningún detalle técnico. No encontramos ninguna descripción técnica pública de un
+intercambio digital de órdenes de laboratorio entre clínicas y laboratorios
+independientes en el país. La ausencia de evidencia no es evidencia de
+ausencia, y planteamos esto como un límite de nuestra búsqueda.
+% C39.
+
+Planteamos tres preguntas. RQ1: ¿cómo se intercambian las órdenes de laboratorio
+entre la práctica privada y los laboratorios en Ecuador, y qué estándares y
+regulaciones se aplican? RQ2: ¿puede un laboratorio con su propio catálogo
+importar una orden FHIR codificada con LOINC con un bajo esfuerzo de mapeo?
+RQ3: ¿qué modelo de confianza y privacidad es defendible para una orden que
+porta el paciente?
+
+Nuestras contribuciones son: (1) un modelo de orden sobre HL7 FHIR R4 con
+códigos de examen LOINC; (2) un diseño de firma y transporte para una orden que
+el paciente lleva a un laboratorio de su elección; (3) una prueba de concepto
+funcional entre dos sistemas de código abierto sin modificar, OpenMRS~\autocite{mamlin2006openmrs} del lado de la clínica y
+OpenELIS Global~\autocite{openelisrepo} del lado del laboratorio; (4) una evaluación con datos sintéticos;
+y (5) un artefacto abierto que se ejecuta localmente con Docker Compose.
+% Claims: C32, C33.
+
+\section{Antecedentes}
+\label{sec:background}
+
+\subsection{Solicitud de exámenes de laboratorio en FHIR}
+% Claims: C9, C10, C11, C12, C13.
+
+En FHIR, una orden de laboratorio es un \texttt{ServiceRequest}. El recurso
+solicita un único procedimiento; un flujo de trabajo que necesita varios
+procedimientos a la vez usa varias instancias~\autocite{hl7r4servicerequest}.
+Por lo tanto, una orden con veinte exámenes son veinte recursos
+\texttt{ServiceRequest}. FHIR los agrupa con
+\texttt{requisition}, un identificador compartido por todas las solicitudes
+autorizadas más o menos simultáneamente por un único autor~\autocite{hl7r4servicerequest}.
+
+El examen en sí va en \texttt{ServiceRequest.code}. En FHIR R4 este elemento
+solo tiene un enlace de ejemplo a códigos de procedimiento de SNOMED CT, mientras
+que su descripción indica que LOINC es preferido para
+laboratorio~\autocite{hl7r4servicerequest}.
+Las especificaciones regionales mantienen esta flexibilidad. La guía de
+implementación HL7 Europe Laboratory (v2.1.0, uso de prueba) define un perfil
+de orden de laboratorio cuyo enlace de códigos es solo \emph{preferido}: se
+alienta, pero no se exige, que las instancias usen los códigos
+listados~\autocite{hl7eu2lab}. El modelo belga de prescripción de derivación
+deja el servicio solicitado como un \texttt{CodeableConcept} sin
+enlace~\autocite{behdrp}. Ninguna especificación que hayamos leído impone un
+único sistema de codificación para los exámenes de una orden.
+
+\subsection{LOINC y mapeo de catálogos}
+% Claims: C14, C15, C31.
+
+LOINC es el estándar internacional para identificar observaciones de salud,
+mediciones y documentos, desarrollado y mantenido por el Regenstrief
+Institute~\autocite{loincstart}. Proporciona nombres y códigos universales para lo que mide un laboratorio. Cada
+laboratorio, sin embargo, tiene su propio catálogo local, y mapear los códigos locales
+a LOINC es propenso a errores incluso en instituciones grandes. En una muestra de una décima parte de 884
+mapeos de tres instituciones, 4 exámenes se mapearon a códigos LOINC no relacionados
+y 36 tenían al menos un error en los seis ejes de LOINC~\autocite{lin2010loinc}.
+Más recientemente, en siete hospitales universitarios coreanos, 792 de 962 códigos LOINC
+(82.3\%) vinculados a 162 exámenes frecuentes eran coherentes con una referencia experta,
+y solo dos instituciones tenían procedimientos operativos estándar para
+el mapeo~\autocite{park2025loinc}. Un mapeo erróneo se convierte en un examen erróneo, y
+nada en el formato de la orden puede detectarlo. El mapeo requiere revisión experta.
+
+\subsection{Firmas digitales para contenido FHIR}
+% Claims: C16, C17, C18.
+
+FHIR R5 describe las firmas digitales como uso de prueba, en el nivel de
+madurez 1~\autocite{hl7r5signatures}. Recomienda firmas XML o JSON de la W3C, con un
+recurso \texttt{Provenance} que porta una firma desacoplada (\emph{detached}). Para firmas
+de largo plazo, las firmas XML deben ajustarse a XAdES-X-L y las firmas JSON a
+JAdES; ambas añaden una marca de tiempo de firma, el certificado de firma y la información
+de revocación~\autocite{hl7r5signatures}.
+
+La guía HL7 Canonical Resource Management Infrastructure (CRMI) da más
+detalle. Tanto las firmas JWS como las XML deben ser desacopladas, y el contenido firmado se
+canonicaliza siguiendo RFC 8785~\autocite{hl7crmisign,rfc8785}. CRMI define
+variantes que excluyen partes de un recurso: \texttt{\#static} descarta la narrativa
+y los metadatos y se recomienda para artefactos de conocimiento, y
+\texttt{\#document} se sugiere para Bundles de tipo documento que pueden copiarse entre
+servidores. La firma de un Bundle va en \texttt{Provenance.signature}, con el
+Provenance incrustado como una entrada del Bundle~\autocite{hl7crmisign}. Una
+firma desacoplada supone que el verificador puede reconstruir la carga útil
+exacta que se firmó~\autocite{rfc7515}, por lo que la canonicalización importa cuando un
+recurso viaja entre servidores.
+
+\subsection{Contexto regulatorio en Ecuador}
+% Claims: C19, C20, C21, C22.
+
+La ley ecuatoriana otorga a una firma electrónica la misma validez y los mismos efectos
+jurídicos que a una firma manuscrita~\autocite{ley67}. Esa equivalencia depende de
+requisitos, entre ellos que los datos usados para crear la firma estén bajo
+el control exclusivo del firmante en el momento de firmar~\autocite{ley67}. Este
+requisito importa para cualquier diseño en el que un servicio remoto cree la
+firma.
+
+La ley de protección de datos personales trata los datos de salud como una categoría especial de
+datos personales~\autocite{lopdp2021}. Permite el tratamiento de datos sensibles
+para investigación científica cuando el tratamiento es proporcionado y está protegido por
+salvaguardas específicas, y añade una regla para los datos de salud: la investigación sobre datos de
+salud en poder de instituciones del sistema nacional de salud exige que los datos sean
+anonimizados, o que el tratamiento sea autorizado por la autoridad de protección de datos
+previo informe de la autoridad nacional de
+salud~\autocite{lopdp2021}. Los datos de salud también están sujetos a un deber de
+confidencialidad y a medidas técnicas y organizativas apropiadas,
+incluida la anonimización o seudonimización siempre que sea
+posible~\autocite{lopdp2021}. Usamos solo datos sintéticos, por lo que este estudio
+no trata datos personales; un despliegue con pacientes reales quedaría sujeto a
+estas reglas.
+
+\section{Trabajos relacionados}
+\label{sec:related}
+% Claims: C5, C6, C7, C8, C12, C13.
+
+Villegas construyó un sistema de información de laboratorio sobre HL7 FHIR para un
+hospital público en Ecuador~\autocite{villegas2019hl7fhir}. El trabajo enumera
+\texttt{ProcedureRequest}, el predecesor de \texttt{ServiceRequest}, entre los
+recursos de un laboratorio clínico, pero solo se intercambian con otros sistemas
+recursos \texttt{Observation}, es decir, los resultados~\autocite{villegas2019article}.
+La tesis afirma interoperabilidad semántica sobre la base de que ambos
+establecimientos usan LOINC; el segundo establecimiento, sin embargo, era la misma aplicación
+desplegada en otro servidor para simular un centro de salud que aún no tenía
+la infraestructura~\autocite{villegas2019hl7fhir}. Su cifra de cumplimiento del 69\%
+(20 de 29 requisitos FHIR) proviene de una lista de verificación
+autoevaluada~\autocite{villegas2019article}. Las firmas electrónicas se analizaron
+pero no se adoptaron, porque el personal de laboratorio carecía del dispositivo de firma emitido por
+el Banco Central y las herramientas no funcionaban bien en las estaciones de trabajo Linux en
+uso~\autocite{villegas2019hl7fhir}. Estas son decisiones razonables para un único
+hospital público; dejan abierto el caso que estudiamos, en el que la orden pasa
+de una organización a otra que no conoce.
+Una tesis de pregrado de 2023 construyó un módulo prototipo sobre FHIR, sobre la
+plataforma Odoo, para informes de resultados de laboratorio clínico en el centro de
+especialidades MEDLAB, que abarca el proceso desde la orden de laboratorio hasta la entrega
+del informe~\autocite{asqui2023medlab}. También funciona dentro de un único
+centro: ninguna orden sale de él hacia otra organización.
+Maxi y Morocho diseñaron un marco para integrar sistemas de información médica
+en Ecuador con HL7 y FHIR, derivando sus recursos de la historia clínica única
+nacional y codificando los diagnósticos con CIE-10 en
+español~\autocite{maxi2022fhir}; las órdenes de laboratorio y LOINC no aparecen en
+él.
+% Claims: C35, C36. (The UTN Hospital Antonio Ante work is villegas2019hl7fhir/article above.)
+
+Fuera de Ecuador, la guía HL7 Europe Laboratory~\autocite{hl7eu2lab} y la
+prescripción de derivación belga~\autocite{behdrp} modelan órdenes de laboratorio, pero
+ambas dejan abierta la elección de los códigos de examen, como se describe en la
+Sección~\ref{sec:background}. Nuestro trabajo difiere en tres puntos: modela la
+orden y no el resultado, apunta a dos organizaciones que comparten solo
+FHIR y LOINC, y añade una firma para que el laboratorio receptor pueda
+comprobar quién emitió la orden y que no fue modificada.
+
+\section{Diseño}
+\label{sec:design}
+% Decisions D1-D12 (../design-decisions.md). Sentences marked "our design"
+% have no source and are argued here or listed as limitations.
+
+Cada decisión de diseño que sigue se apoya en las afirmaciones de la Sección~\ref{sec:background}
+cuando existe una fuente. Donde no existe fuente, lo decimos y argumentamos la elección;
+esas elecciones también se enumeran en la Sección~\ref{sec:limitations}.
+
+\subsection{Escenario y arquitectura}
+% D9, D11, C32, C33, C34. (D9 wiki pages unverified.)
+
+Usamos un caso hipotético pero concreto: un médico de una pequeña clínica privada
+solicita veinte exámenes para un paciente, y el paciente lleva la orden a un
+laboratorio privado en otra ciudad. Intervienen tres partes. El Sistema~A es
+el sistema de registros de la clínica, donde se crea la orden; en nuestra prueba de
+concepto es OpenMRS~\autocite{mamlin2006openmrs}, un sistema de
+registros de código abierto concebido como base para el desarrollo de historias clínicas electrónicas en países
+en desarrollo. Nuestro servicio convierte esa orden en una orden firmada y
+portátil y entrega al paciente un código QR. El Sistema~B es el sistema de información
+de laboratorio; en nuestra prueba de concepto es OpenELIS Global, un
+sistema de información de laboratorio de código abierto~\autocite{openelisrepo} en uso en
+más de cien laboratorios de Costa de Marfil~\autocite{he2023openelis}. A y B
+no se conocen entre sí y no comparten nada excepto FHIR y LOINC. Esta es la
+propiedad que ya tiene la orden en papel, y la que queremos conservar: cualquier
+laboratorio puede leerla, sin acuerdos previos entre clínica y
+laboratorio.
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=24mm, font=\footnotesize},
+  lab/.style={draw, dashed, rounded corners=2pt, inner sep=3mm},
+  arr/.style={-{Stealth}, thick},
+  note/.style={font=\scriptsize\itshape}]
+  \node[box] (front) {Aplicación web del médico\\u OpenMRS};
+  \node[box, right=of front] (issuer) {Servicio emisor\\(firma)};
+  \node[box, right=of issuer] (shl) {SHL + QR};
+  \node[box, below=of shl] (patient) {Paciente};
+  \node[box, left=of patient] (recv) {Receptor del laboratorio\\(verifica)};
+  \node[box, left=of recv] (store) {Servidor FHIR del laboratorio};
+  \node[box, below=of store] (lis) {OpenELIS};
+  \draw[arr] (front) -- (issuer);
+  \draw[arr] (issuer) -- (shl);
+  \draw[arr] (shl) -- (patient);
+  \draw[arr] (patient) -- (recv);
+  \draw[arr] (recv) -- (store);
+  \draw[arr] (store) -- (lis);
+  \node[note, above=1mm of front] {sistema A};
+  \node[note, right=2mm of lis] {sistema B};
+\end{tikzpicture}}
+\caption{Arquitectura de la prueba de concepto. La interfaz del médico envía una
+orden de origen al servicio emisor, que la firma y devuelve un SMART Health
+Link mostrado como código QR. El paciente lo lleva al laboratorio, donde el
+receptor verifica la firma y escribe la orden en el servidor FHIR del
+laboratorio, desde el cual OpenELIS la importa.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Modelo de la orden}
+% D1, D2, D8. Claims C9, C10, C23, C24.
+
+Apuntamos a FHIR R4 (4.0.1). La guía de firma en la que nos basamos, la guía
+CRMI, está a su vez basada en R4~\autocite{hl7crmisign}, y lo mismo ocurre con el perfil
+europeo de laboratorio~\autocite{hl7eu2lab}.
+
+Como un \texttt{ServiceRequest} solicita un único procedimiento, una orden con
+veinte exámenes se convierte en veinte recursos \texttt{ServiceRequest} que comparten un
+mismo identificador \texttt{requisition}~\autocite{hl7r4servicerequest}. Los empaquetamos
+como un documento FHIR: un Bundle de tipo \texttt{document} cuya primera entrada
+es una \texttt{Composition}, con un identificador y una
+marca de tiempo~\autocite{hl7r4bundle}. La Composition cumple el papel de la hoja
+de orden: nombra al autor, al paciente y la fecha, y enumera los exámenes en
+una sección. FHIR define un documento como un conjunto inmutable de recursos atestiguado
+por una persona o una organización, que puede llevar Provenance y una
+firma~\autocite{hl7r4documents}. Una orden de laboratorio tiene exactamente ese
+ciclo de vida: el médico la emite una vez, la atestigua, y nadie la edita
+después. FHIR no prescribe un Bundle de documento para las órdenes de laboratorio;
+esta elección es nuestra.
+
+Modelamos solo órdenes. Los resultados quedan fuera del alcance, porque el trabajo previo en Ecuador
+ya los intercambia~\autocite{villegas2019article} y devolverlos es
+tarea del sistema B. SNOMED CT también queda fuera del alcance: el examen se identifica solo con
+LOINC.
+
+\subsection{Terminología}
+% D3. Claims C11, C12, C14, C15.
+
+Cada \texttt{ServiceRequest.code} lleva un código LOINC. Esto sigue la
+orientación de R4 de que LOINC es preferido para laboratorio~\autocite{hl7r4servicerequest}
+y el perfil europeo, que también deja el enlace como
+preferido~\autocite{hl7eu2lab}. Un enlace preferido significa que un emisor puede
+añadir códigos locales junto a LOINC, lo que ayuda a un laboratorio que aún no ha mapeado
+su catálogo.
+
+El problema más difícil es el mapeo. Las auditorías publicadas de mapeos de local a LOINC
+encontraron 4 códigos no relacionados y 36 códigos con errores de eje en una muestra de
+884~\autocite{lin2010loinc}, y 17.7\% de los códigos (170 de 962) incoherentes
+con una referencia experta~\autocite{park2025loinc}. Por ello incorporamos un paso de revisión
+en el flujo: el lado de la clínica propone un código LOINC para cada examen local, y una
+persona lo confirma antes de que la orden pueda emitirse. Del lado del laboratorio,
+cada laboratorio mapea su propio catálogo a LOINC una sola vez, y ese mapeo se reutiliza
+para cada orden entrante. Este flujo de trabajo es nuestro diseño; las fuentes solo muestran
+que los mapeos sin revisar no son fiables.
+
+\subsection{Firma e integridad}
+% D4, D5, D6. Claims C16, C17, C18, C19, C20, C30.
+
+La orden se firma en su representación XML con XAdES, y ese XML firmado
+es la fuente de verdad. XAdES se basa en las firmas digitales XML con propiedades
+calificadas~\autocite{etsien31913201}; su contraparte para PDF, PAdES, se basa en las firmas
+PDF~\autocite{etsien31914201}. FHIR R5 recomienda firmas XML o JSON de la W3C, por lo que una
+firma XML está dentro de la guía~\autocite{hl7r5signatures}. Elegimos XML
+por una razón práctica: el servicio de firma del que disponemos firma XML
+(XAdES) y PDF (PAdES), pero no JSON. Como la firma cubre los bytes del XML,
+el verificador no necesita reconstruir una forma canónica JSON, que es
+el paso frágil en las firmas JSON desacopladas~\autocite{rfc7515,hl7crmisign}.
+
+A partir del mismo XML generamos un PDF legible por personas. El PDF imprime el hash
+del XML firmado en su sello y se firma con PAdES. Un laboratorio sin ninguna
+capacidad FHIR aún puede leer y verificar el PDF, y un laboratorio con capacidad
+FHIR comprueba que el hash del PDF coincida con el XML antes de importar.
+Vincular los dos artefactos mediante el hash es nuestro diseño; su propósito es que la vista
+en papel y la vista de máquina de la orden no puedan divergir sin ser detectadas.
+
+La firma se realiza mediante un servicio externo detrás de un puerto
+(\texttt{SigningPort}), de modo que el proveedor pueda reemplazarse; una implementación
+simulada (\emph{mock}) con certificados de prueba se usa para el desarrollo y la integración
+continua. El servicio no guarda estado: cada solicitud lleva el material de
+firma, y el proveedor declara que no almacena nada. Esto entra en conflicto con
+el requisito legal de que los datos de creación de la firma permanezcan bajo el control
+exclusivo del firmante~\autocite{ley67}, porque el material está en la
+memoria de un tercero mientras se crea la firma. No resolvemos este conflicto: lo
+planteamos como una limitación, y no afirmamos que nuestra firma tenga los
+efectos jurídicos de una firma manuscrita~\autocite{ley67}. En este artículo la
+firma es un mecanismo técnico de integridad y autenticidad. Nuestra
+firma tampoco tiene marca de tiempo, por lo que no cumple la recomendación XAdES-X-L
+para firmas de largo plazo~\autocite{hl7r5signatures}.
+
+\subsection{Transporte y acceso}
+% D7, D11, D12. Claims C21, C22, C25, C26, C27.
+
+El paciente porta la orden como un SMART Health Link (SHL) impreso como código
+QR. Un SHL codifica una URL de manifiesto con al menos 256 bits de entropía y una
+clave de descifrado de 43 caracteres; los archivos detrás de la URL se cifran con JWE
+(\texttt{dir}, \texttt{A256GCM})~\autocite{shlspec}. En un JWE compacto con
+\texttt{dir}, una clave simétrica compartida es la clave de cifrado del contenido~\autocite{rfc7516},
+y \texttt{A256GCM} es AES-GCM con una clave de 256 bits~\autocite{rfc7518}. La clave viaja solo en
+el QR, de modo que el servidor que almacena el archivo no puede leerlo, y el laboratorio
+no necesita ninguna configuración previa para abrirlo.
+
+SHL limita el contenido de sus archivos a tres tipos, entre ellos
+\texttt{application/fhir+json}, y declara que este formato no es inherentemente
+a prueba de alteraciones; las firmas quedan sin definir~\autocite{shlspec}. Por lo tanto, nuestro XML
+firmado no puede ser por sí solo un archivo SHL. Usamos dos capas. El archivo SHL es
+un Bundle JSON de tipo \texttt{collection} que contiene el Patient y un
+\texttt{DocumentReference} cuyos adjuntos incrustan la orden XML firmada y
+el PDF firmado. Esto sigue el perfil Kill the Clipboard, un borrador que
+ya envuelve documentos del paciente como PDF dentro de un Bundle
+\texttt{collection}~\autocite{ktc2026}. El receptor confía solo en el XML firmado interno;
+el JSON externo es un sobre y nunca se usa para el contenido.
+
+Nuestro escenario difiere de Kill the Clipboard en quién emite el contenido. En ese
+perfil la aplicación del paciente genera los datos; en el nuestro el emisor es
+el sistema de la clínica, y la firma identifica a la clínica, no al paciente.
+El acceso funciona como la orden en papel: quien tenga el QR puede abrirla. Mantenemos
+un registro de accesos, usamos una URL larga y aleatoria, y tratamos solo datos sintéticos, lo
+que mantiene este estudio fuera de las reglas de protección de datos para la investigación sobre datos
+de salud~\autocite{lopdp2021}. El modelo de portador es una elección de diseño nuestra y una
+limitación. Kill the Clipboard exige una expiración que debería ser de corta duración
+para datos sensibles~\autocite{ktc2026}, lo que entra en conflicto con un paciente que puede
+acudir al laboratorio días después; en el propio SHL la expiración es solo una
+indicación~\autocite{shlspec}, por lo que la política de expiración nos corresponde definirla y sigue
+abierta.
+
+\subsection{Entrega al laboratorio}
+% D10, D11. Evidence: OpenELIS source code read and run (2026-11-11).
+
+En el laboratorio, un pequeño receptor escanea el QR, descarga y descifra el
+archivo, verifica la firma XAdES y el hash del PDF, y solo entonces escribe la
+orden en el propio servidor FHIR del laboratorio como un \texttt{Task} con sus
+\texttt{ServiceRequest} y \texttt{Patient}. El sistema de información de laboratorio
+lee la orden desde allí.
+
+Comprobamos esta ruta con OpenELIS Global leyendo su código fuente y
+ejecutándolo sin modificar (versión de desarrollo, noviembre de 2026, datos sintéticos).
+OpenELIS consulta periódicamente un servidor FHIR configurado en busca de recursos \texttt{Task} con
+estado \texttt{requested} dirigidos a él, lee los
+\texttt{ServiceRequest} y el \texttt{Patient} referenciados, almacena la orden y marca la
+\texttt{Task} como aceptada. Solo reconoce un examen por su codificación LOINC y
+rechaza una orden cuyo examen no puede reconocer. También exige que el
+id de cada recurso sea un UUID. Solo tuvo que cambiarse un valor de configuración: la dirección
+del servidor FHIR. OpenELIS no verifica firmas, por lo que la verificación ocurre
+en el receptor, y el laboratorio confía en su propio receptor y no
+directamente en la firma de la clínica. El receptor es el costo mínimo de adopción que pedimos
+a un laboratorio.
+
+\subsection{Registro del médico y firma}
+\label{sec:enrolment}
+% D13, D14. Our design; no external source beyond the provider's public site.
+
+El servicio emisor es un puerto abierto: una API HTTP que recibe una orden de origen FHIR R4
+(un Patient, un Practitioner y un \texttt{ServiceRequest} por examen, con
+los códigos locales de la clínica) y devuelve el enlace firmado y su código QR. El
+servicio no depende de qué interfaz envía la orden. Construimos dos
+clientes del mismo puerto para mostrarlo. El primero es una aplicación web para
+médicos (una aplicación de página única) que gestiona el registro, el ingreso de pacientes y órdenes,
+la firma y el código QR. El segundo es OpenMRS, el sistema de registros
+de la clínica de nuestro escenario. OpenMRS permanece sin modificar y conserva solo un atributo
+de proveedor que guarda el identificador del médico en nuestro servicio. El médico, con sesión
+iniciada en la aplicación web, importa las órdenes de laboratorio de un encuentro de OpenMRS; el
+servicio las lee con su propia cuenta de servicio, conserva aquellas cuyo ordenante es
+el proveedor vinculado a ese médico, hace corresponder cada examen con el catálogo mediante la
+codificación LOINC que emite OpenMRS, y crea la orden pendiente por la misma
+ruta que una orden digitada en la aplicación web.
+
+La firma ocurre solo en nuestro servicio, tras un registro único por una de dos
+rutas. En la ruta~(a) el médico ya tiene un certificado: sube su
+archivo PKCS\#12 y su contraseña una sola vez. El servicio sella ambos bajo una clave
+derivada de una frase de contraseña que crea el médico, usando Argon2id con un
+\emph{pepper} del lado del servidor, y los cifra con AES-GCM. RFC~9106 hace de Argon2id
+la variante obligatoria de Argon2 y la recomienda cuando preocupan los ataques de
+canal lateral~\autocite{rfc9106}; nuestros parámetros (64~MiB de memoria, tres pasadas,
+un carril) son elección nuestra. Cada solicitud de firma
+pide entonces solo esa frase de contraseña, y el número de intentos fallidos está limitado. En
+la ruta~(b) el médico no tiene certificado. El servicio usa la firma
+transaccional de FirmaSegura (\url{https://firmaseguraec.com}), un proveedor de
+firmas electrónicas: para cada orden el médico valida su identidad ante el
+proveedor, el proveedor emite un certificado para esa única firma, el
+servicio lo usa una vez y lo descarta, y no se conservan datos biométricos. Los
+datos personales que necesita la solicitud transaccional se sellan bajo la
+frase de contraseña del médico del mismo modo que en la ruta~(a). Las frases de contraseña, los certificados
+y las contraseñas nunca se registran en bitácoras. En ambas rutas el material de firma se
+descifra en la memoria del servidor mientras se crea la firma, por lo que la
+limitación sobre el control exclusivo tratada arriba se aplica a ambas.
+
+\section{Implementación}
+\label{sec:implementation}
+
+El servicio emisor y el receptor son una sola aplicación Java~17 construida con
+Spring Boot~4.2.0. Usa HAPI FHIR~9.0.0 para el modelo FHIR R4 y el
+validador, y la biblioteca EU Digital Signature Service (DSS~6.5.1) para XAdES
+y PAdES. Las cuentas de los médicos y el material de firma sellado se guardan en
+PostgreSQL. La aplicación web de los médicos es una aplicación de página única Nuxt independiente
+que habla con el servicio solo a través de su API pública. El servidor FHIR del laboratorio
+es un servidor HAPI FHIR (v7.4.0), y el sistema de información de laboratorio
+es OpenELIS Global, usado sin modificar.
+
+El código sigue una estructura hexagonal, de modo que cada dependencia externa queda
+detrás de un puerto. \texttt{SigningPort} firma XML y PDF; tiene una implementación DSS
+local para desarrollo y pruebas, y un adaptador para el firmador de FirmaSegura.
+\texttt{TransactionalSignatureProvider} obtiene del proveedor el
+certificado de un solo uso de la ruta~(b). \texttt{LabFhirStore} escribe la
+orden recibida en el servidor FHIR del laboratorio. Reemplazar un proveedor o un servidor
+significa escribir un adaptador.
+
+El receptor es una pequeña página web en el laboratorio. El funcionario pega el
+SMART Health Link o sube una foto del código QR, o lo escanea con la
+cámara del dispositivo. El receptor descarga y descifra el archivo, verifica ambas
+firmas y el hash, lee la orden solo desde el XML firmado, y la escribe
+en el servidor FHIR del laboratorio. Una orden que ya fue recibida no se
+escribe dos veces.
+
+El conjunto de pruebas tiene 259 pruebas. Las pruebas de interoperabilidad contra un firmador real y
+un servidor FHIR real se ejecutan solo cuando se define su entorno. El código se
+publica en dos repositorios bajo la licencia Apache-2.0: el servicio
+(\url{https://github.com/MrT-coder/lab-orders-fhir-public}) y la aplicación
+web de los médicos
+(\url{https://github.com/MrT-coder/lab-orders-fhir-web-public}). Un único
+comando de Docker Compose inicia toda la prueba de concepto: el servicio, la
+aplicación web, PostgreSQL y el servidor FHIR del laboratorio. El \emph{pepper}
+de firma se define una vez en un archivo de entorno local, y todos los datos son sintéticos.
+OpenELIS no forma parte de esa pila; se apunta al servidor FHIR del laboratorio
+como su fuente remota.
+
+\section{Evaluación}
+\label{sec:evaluation}
+
+Todas las ejecuciones tuvieron lugar el 8--9 de diciembre de 2026 en una máquina local (20 CPU,
+Java~17). Todos los datos son sintéticos. Las órdenes provienen de un menú sintético de 30
+exámenes comunes de una clínica privada, cuyos códigos LOINC fueron elegidos por el autor
+y aún no han sido comprobados contra loinc.org. Las mediciones son
+pruebas automatizadas que pueden volver a ejecutarse, y los resultados en bruto están en el repositorio.
+
+\subsection{Conformidad con FHIR}
+
+Emitimos órdenes de 1, 5 y 20 exámenes, escribimos cada una como el documento XML que se
+firma, y la validamos con el validador de instancias de HAPI contra FHIR R4 base.
+No se usó ningún servidor de terminología, por lo que los códigos no se comprueban contra el propio LOINC.
+
+\begin{table}[t]
+\centering
+\caption{Validación del documento firmado contra FHIR R4 base.}
+\label{tab:conformance}
+\begin{tabular}{rrrr}
+\toprule
+Exámenes & Tamaño (bytes) & Errores & Advertencias \\
+\midrule
+1  & 2\,729  & 0 & 6 \\
+5  & 7\,099  & 0 & 18 \\
+20 & 23\,556 & 0 & 63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No hay errores en ningún tamaño (Tabla~\ref{tab:conformance}). Cada advertencia
+es de uno de tres tipos: recursos sin narrativa (una regla de buenas prácticas),
+códigos LOINC que el validador no puede comprobar sin un servidor de terminología, y
+el sistema de codificación local de la clínica, que es desconocido por diseño. Validamos
+solo contra R4 base; no existe ningún perfil de guía de implementación para este uso.
+
+\subsection{Cobertura del mapeo a LOINC}
+
+Del lado de la clínica contamos los exámenes del catálogo que pueden ordenarse: solo
+se aceptan mapeos revisados, y una orden con cualquier otro examen se rechaza
+completa. Del lado del laboratorio comparamos los exámenes ordenables con una
+exportación del catálogo activo de OpenELIS, porque OpenELIS reconoce un examen solo por
+LOINC.
+
+\begin{table}[t]
+\centering
+\caption{Cobertura del mapeo a LOINC.}
+\label{tab:loinc}
+\begin{tabular}{p{0.58\columnwidth}p{0.32\columnwidth}}
+\toprule
+Lado & Resultado \\
+\midrule
+Clínica: ordenables (revisados) & 27 de 30 (90\,\%) \\
+Clínica: propuestos, sin revisar & 2 \\
+Clínica: sin mapeo & 1 \\
+OpenELIS: exámenes activos con LOINC & 23 de 164 (12 códigos distintos) \\
+Exámenes ordenables de la clínica que OpenELIS importa & 6 de 27 (22\,\%); 4 de 27 (15\,\%) en el catálogo por defecto sin modificar \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El lado de la clínica está bajo el control de la clínica y alcanza el 90\,\% con un solo paso de
+revisión. Los dos exámenes propuestos pero sin revisar son el panel de uroanálisis
+y la velocidad de eritrosedimentación, cuyo contenido o método varía según el
+laboratorio; coproparasitario no tiene mapeo. El lado del laboratorio limita el
+resultado: el catálogo por defecto de OpenELIS lleva LOINC en pocos exámenes. Nueve de
+los 21 exámenes faltantes existen en él por nombre pero no tienen LOINC (por ejemplo
+creatinina, colesterol total y HDL, triglicéridos, biometría hemática, ALT
+y AST); el resto (por ejemplo HbA1c, TSH y PSA) no está en el catálogo.
+Un laboratorio que adopte el esquema debe mapear primero su catálogo. Mapear un
+examen desde la interfaz de OpenELIS tomó unos 3.7 minutos a un usuario nuevo.
+El catálogo y sus mapeos son sintéticos y fueron construidos por el autor, y el
+autor juzgó las equivalencias de nombre.
+
+\subsection{Tiempo de extremo a extremo para una orden de 20 exámenes}
+
+En proceso, ejecutamos toda la cadena 30 veces tras 5 ejecuciones de calentamiento: orden de origen,
+documento, firma XAdES y PAdES con el firmador local, SMART
+Health Link cifrado, receptor (descarga, descifrado, verificación, mapeo) y escritura en un servidor HAPI FHIR
+v7.4.0.
+
+\begin{table}[t]
+\centering
+\caption{Tiempo por etapa para una orden de 20 exámenes (30 ejecuciones, firmador local).}
+\label{tab:timing}
+\begin{tabular}{p{0.5\columnwidth}rr}
+\toprule
+Etapa & Mediana (ms) & p95 (ms) \\
+\midrule
+Emitir el documento FHIR & 1.7 & 4.8 \\
+Firmar XML y PDF & 85.6 & 113.3 \\
+Emitir el enlace (cifrar, almacenar) & 27.0 & 35.8 \\
+Recibir y escribir en el servidor del laboratorio & 172.7 & 290.9 \\
+\textbf{Total} & \textbf{281.7} & \textbf{429.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La cadena toma menos de medio segundo (Tabla~\ref{tab:timing}). En una ejecución en vivo
+enviamos el enlace de 20 exámenes a la página del receptor y medimos hasta que OpenELIS
+(imagen \texttt{develop} sin modificar) puso la Task en \texttt{accepted}. La
+Task apareció en el servidor del laboratorio a los 0.4~s, OpenELIS la tomó a los
+94.7~s y la aceptó a los 96.9~s. Por lo tanto, la entrega del lado del laboratorio está
+dominada por el intervalo de consulta periódica de OpenELIS (120~s por defecto); su procesamiento tomó
+2.2~s. OpenELIS escribió una orden electrónica por \texttt{ServiceRequest}: 6
+\texttt{Entered} (los códigos LOINC que conoce) y 14 \texttt{NonConforming}. No
+rechaza la orden completa. Esta es una única ejecución en vivo en una máquina, y
+la espera de la consulta periódica queda entre 0 y 120~s según el momento.
+
+\subsection{Prueba de alteración}
+
+Emitimos una orden firmada de 20 exámenes como enlace y alteramos el archivo como
+podría hacerlo quien tiene el enlace (que posee la clave y puede descifrar y volver a cifrar) o como
+podría hacerlo alguien sin la clave, y luego la abrimos en el receptor.
+
+\begin{table}[t]
+\centering
+\caption{Casos de alteración y respuesta del receptor.}
+\label{tab:tamper}
+\footnotesize
+\begin{tabular}{llp{0.14\columnwidth}}
+\toprule
+Caso & Cambio & Rechazado \\
+\midrule
+X1 & XML: un examen reemplazado & sí \\
+X2 & XML: nombre del paciente cambiado & sí \\
+X3 & XML: un \texttt{ServiceRequest} eliminado & sí \\
+X4 & XML: otra orden válida, mismo médico & sí \\
+P1 & PDF: un byte firmado cambiado & sí \\
+P2 & PDF: bytes añadidos después de la firma & sí \\
+P3 & PDF: PDF de otra orden, mismo médico & sí \\
+P4 & PDF: mismo contenido refirmado con otra clave & sí \\
+E1 & Texto cifrado cambiado sin la clave & sí \\
+O1 & JSON externo: nombre del paciente cambiado & sin efecto \\
+S1 & Orden completa cambiada y refirmada con otra clave & \textbf{no} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Todo cambio al contenido firmado fue rechazado (9 de 9 casos, X1--X4, P1--P4 y
+E1; Tabla~\ref{tab:tamper}). Cambiar el JSON externo no tiene efecto, porque el
+envoltorio nunca se lee para obtener contenido. Una falsificación no se detecta: una orden creada
+y firmada íntegramente por otra persona (S1) se verifica, porque el receptor comprueba
+que la firma es válida, no a quién pertenece. Solo el nombre del firmante mostrado
+al laboratorio la delata. Esta es la cuestión abierta de la confianza entre
+extraños, que necesita un registro o directorio de emisores. La prueba usó
+certificados autofirmados y ninguna comprobación de revocación ni de cadena de confianza.
+
+\subsection{Importación frente a transcripción}
+
+Contamos las entradas que realiza un funcionario de laboratorio para una orden de un paciente
+nuevo con $N=20$ exámenes individuales; la medida es el número de pasos, no el tiempo. Los
+recuentos provienen del frontend React de OpenELIS en un commit, con una cita de archivo y
+línea por campo, para la configuración por defecto (cédula, sexo y
+fecha de nacimiento son obligatorios para un paciente; el solicitante no lo es). En la imagen
+en ejecución, como en ese commit, el botón \emph{Enter order} abre el asistente manual Add
+Order y nada se guarda automáticamente.
+
+\begin{table}[t]
+\centering
+\caption{Entradas del funcionario para un paciente nuevo y $N=20$ exámenes.}
+\label{tab:steps}
+\begin{tabular}{p{0.62\columnwidth}r}
+\toprule
+Flujo & Entradas \\
+\midrule
+Transcripción (asistente Add Order) & $N+11=31$ \\
+Importación, nuestra página de receptor (pegar el enlace o subir la foto del QR, \emph{Receive}) & 2 \\
+Importación, página Electronic Orders de OpenELIS & 8--9 \\
+\textbf{Total de importación} & \textbf{10--11} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Importar requiere cerca de un tercio de las entradas para 20 exámenes, y el recuento no
+crece con el número de exámenes (Tabla~\ref{tab:steps}). También sustituye
+digitar la cédula y la fecha de nacimiento y elegir 20 exámenes de una lista por
+confirmar datos prellenados, que es donde surgen los errores de transcripción. En el
+peor caso el prellenado no funciona: el paciente no se encuentra y a cada examen
+hay que elegirle el tipo de muestra, por lo que la importación cuesta hasta $8+3+N=31$, casi lo mismo
+que la transcripción. Los exámenes cuyo LOINC no tiene el laboratorio llegan como
+\texttt{NonConforming} y el funcionario los gestiona a mano. Los recuentos provienen del
+código en un commit en la configuración por defecto, no de usuarios; qué campos de
+paciente prellena OpenELIS a partir de una orden FHIR no se leyó en su código de backend;
+la navegación por menús no se cuenta; y no se midieron tasas de error.
+
+\subsection{Lado del médico: pasos y tiempo}
+
+Contamos las entradas del médico en la aplicación web de referencia con la misma
+regla (un campo, selección, casilla o envío cuenta uno; la navegación por menús
+no se cuenta), a partir de su código con una cita por entrada.
+
+\begin{table}[t]
+\centering
+\caption{Entradas del médico; $N$ es el número de exámenes, paciente existente.}
+\label{tab:doctorsteps}
+\begin{tabular}{p{0.52\columnwidth}rr}
+\toprule
+Flujo & Entradas & $N=20$ \\
+\midrule
+Configuración única, certificado propio & 9 & 9 \\
+Configuración única, perfil transaccional & 9 & 9 \\
+Orden para un paciente existente & $N+2$ & 22 \\
+Firma, certificado propio & 2 & 2 \\
+Firma, transaccional & 4--5 & 4--5 \\
+Entregar el QR al paciente & 1 & 1 \\
+\textbf{Certificado propio, total} & $N+5$ & \textbf{25} \\
+\textbf{Transaccional, total} & $N+7$ a $N+8$ & \textbf{27--28} \\
+\textbf{Importación desde OpenMRS, propio / transaccional} & 4 / 6--7 & 4 / 6--7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un paciente nuevo añade de 6 a 8 entradas cuando es necesario. La importación desde OpenMRS cuenta una
+entrada \emph{Import} y luego la firma y la entrega, y es independiente
+de $N$.
+
+Para el tiempo, el autor actuó como médico en una ejecución en vivo de la ruta
+transaccional contra el entorno de integración del proveedor, en una máquina, con el
+certificado emitido tras la validación de identidad y firmado por el servicio
+firmador del proveedor. Se cronometraron tres órdenes de 20 exámenes (una de 21) para un paciente existente
+mediante un cronómetro opcional en la aplicación web, desde la apertura de
+\emph{New order} hasta la orden firmada, en tres fases: orden, firma y espera
+(la validación de identidad ante el proveedor y la firma en el servidor).
+
+\begin{table}[t]
+\centering
+\caption{Tiempo hasta una orden firmada, ruta transaccional (segundos).}
+\label{tab:doctortime}
+\begin{tabular}{lrrrr}
+\toprule
+Ejecución & Orden & Firma & Espera & Total \\
+\midrule
+1 & 24.2 & 8.9 & 33.4 & 66.4 \\
+2 & 28.5 & 20.1 & 32.3 & 80.9 \\
+3 & 23.0 & 52.8$^{*}$ & 32.4 & 108.3 \\
+\textbf{Mediana} & \textbf{24.2} & \textbf{20.1} & \textbf{32.4} & \textbf{80.9} \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{*}$ El proveedor rechazó la primera validación facial; el médico empezó de nuevo.}
+\end{tabular}
+\end{table}
+
+Una orden firmada de 20 exámenes tomó al médico entre 66 y 108~s (mediana de 81~s)
+sin certificado propio (Tabla~\ref{tab:doctortime}). Unos 32~s de
+ese tiempo corresponden a la validación de identidad ante el proveedor, y fue estable entre ejecuciones.
+La firma en el servidor tomó cerca de 1~s (mediana de 950~ms para firmar, 51~ms para verificar,
+30~ms para el enlace, 1\,037~ms en total), la mayor parte en el servicio firmador; la
+primera firma tras el arranque tomó 2\,297~ms. Llenar la orden tomó unos
+24~s. Con un certificado propio no se necesitan la validación ni su espera, pero
+esa ruta no se cronometró con el firmador del proveedor, ya que no se disponía de ningún certificado de prueba
+de una autoridad reconocida; solo se cronometró el firmador local
+(menos de 0.3~s, como en la sección anterior). Son tres ejecuciones de una persona
+que conoce el sistema, en una máquina y una red, en el entorno de integración
+del proveedor y no en producción; esto no es un estudio con usuarios. El
+tiempo de leer los términos del proveedor forma parte de la fase de firma. No se
+mide ninguna tasa de error más allá de la validación facial rechazada.
+
+\subsection{De extremo a extremo con el firmador real}
+
+Una orden de la medición anterior (20 exámenes, ruta transaccional, firmada
+por el servicio firmador del proveedor con el certificado emitido tras la validación de
+identidad) se llevó por el lado del laboratorio. Su enlace se pegó en la
+página del receptor, el receptor escribió la Task en el servidor del laboratorio, y
+OpenELIS (la misma imagen sin modificar) la tomó. La Task apareció a los
+0.8~s y OpenELIS la aceptó a los 82.7~s. Toda la cadena funciona con un certificado
+real: el receptor verificó la firma, y OpenELIS creó una
+orden electrónica por examen (6 \texttt{Entered}, 14 \texttt{NonConforming}, como
+antes). Una segunda orden, de un médico de demostración con el firmador local, se recibió
+a partir de una foto de su código QR para ejercitar esa ruta.
+
+La ejecución produjo tres hallazgos. Primero, OpenELIS al principio rechazó la orden de
+demostración con el mensaje ``invalid name format, possibly illegal character'' para
+el nombre y el apellido del paciente. OpenELIS comprueba los nombres contra un conjunto de caracteres
+por sitio; el predeterminado incluye letras con tilde del francés pero no las del español
+\emph{\'a, \'i, \'o, \'u}. La Task quedó en \texttt{requested} y falló en
+cada consulta periódica. Después de añadir esas letras a ambas configuraciones y reiniciar OpenELIS,
+la siguiente consulta la aceptó. Este es un paso de configuración del laboratorio
+que un laboratorio hispanohablante tiene que dar antes de entrar en operación. Segundo, la
+columna de cédula de las órdenes entrantes de OpenELIS permanece vacía para nuestras órdenes,
+por lo que el funcionario busca por nombre o fecha. Tercero, la base de enlaces públicos del emisor
+debe fijarse a la dirección donde el servicio es accesible; su valor por defecto
+produjo enlaces que el laboratorio no pudo abrir en esta configuración.
+
+\section{Discusión}
+\label{sec:discussion}
+
+\paragraph{RQ1: cómo se intercambian las órdenes y qué reglas se aplican.}
+La evidencia que encontramos describe una solicitud en papel que el paciente lleva y que
+el laboratorio vuelve a digitar~\autocite{villegas2019hl7fhir}. El Ministerio respalda HL7
+para los prestadores públicos y prevé un sistema de información de laboratorio y un sistema
+de firma~\autocite{msp2023agenda}, y el único
+sistema de laboratorio FHIR ecuatoriano previo que encontramos intercambia resultados, no
+órdenes~\autocite{villegas2019article}. Los datos abiertos públicos no muestran qué se
+solicita~\autocite{msp2022labexams}. Una plataforma comercial informa de vínculos con
+redes de laboratorios sin describir cómo~\autocite{vistazo2026reliv}. No
+encontramos ninguna descripción técnica de un intercambio digital de órdenes entre
+clínicas y laboratorios independientes, y planteamos esto como un límite de nuestra
+búsqueda, no como una ausencia demostrada. Qué reglas rigen una orden firmada sigue siendo
+en parte una cuestión abierta: las firmas electrónicas tienen el efecto jurídico de una firma manuscrita
+bajo condiciones que nuestro firmador externo no cumple claramente~\autocite{ley67}, los datos de salud son una categoría especial según la ley de
+protección de datos~\autocite{lopdp2021}, y desconocemos si una orden de laboratorio debe
+estar firmada en absoluto.
+
+\paragraph{RQ2: importación por un laboratorio con su propio catálogo.}
+La respuesta depende del lado que miremos. La orden en sí es sólida: el
+documento firmado no tuvo errores de validación contra R4 base con 1, 5 y 20 exámenes
+(Tabla~\ref{tab:conformance}), y del lado de la clínica un paso de revisión hizo que 27
+de 30 exámenes fueran ordenables. El lado del laboratorio limita el resultado. El catálogo
+por defecto de OpenELIS lleva LOINC en 23 de sus 164 exámenes activos, e importa
+6 de los 27 exámenes ordenables (4 en el catálogo por defecto sin modificar), por lo que los demás exámenes
+llegan como \texttt{NonConforming} y necesitan gestión manual
+(Tabla~\ref{tab:loinc}). Un laboratorio tiene que mapear su catálogo a LOINC antes de
+beneficiarse, y las auditorías publicadas muestran que ese mapeo necesita revisión
+experta~\autocite{lin2010loinc,park2025loinc}; mapear un examen tomó unos 3.7
+minutos a un usuario nuevo en nuestra ejecución. Cuando los códigos coinciden, importar requiere
+de 10 a 11 entradas para 20 exámenes en lugar de 31, independientemente del número de exámenes
+(Tabla~\ref{tab:steps}). Así, el esfuerzo es bajo por orden, y el esfuerzo de mapeo
+se paga una sola vez y no es bajo. No medimos tasas de error, por lo que no hacemos ninguna
+afirmación sobre menos errores de transcripción.
+
+\paragraph{RQ3: modelo de confianza y privacidad.}
+Elegimos un modelo en el que el emisor es la clínica, no el paciente. La
+firma identifica a la clínica, que es la parte que atestigua la orden, y
+el paciente solo la porta. Esto difiere de Kill the Clipboard, donde la
+aplicación del paciente genera el contenido~\autocite{ktc2026}, y es importante
+porque el propio SHL deja sin definir las firmas de contenido~\autocite{shlspec}: una
+firma del paciente no mostraría nada sobre quién solicitó los exámenes. La
+prueba de alteración respalda la parte de integridad del modelo: las 9 alteraciones del contenido
+firmado fueron rechazadas. También muestra su límite: una orden creada y firmada
+íntegramente por otra persona se verifica, porque el receptor comprueba la firma
+y no la identidad del firmante. Defender el modelo entre extraños requiere un
+registro de emisores. El enlace de portador es un límite de privacidad que aceptamos para este
+estudio, que usa solo datos sintéticos, y el material de firma está en la memoria de un tercero
+mientras se crea la firma, lo que entra en conflicto con el
+requisito de control exclusivo~\autocite{ley67}. Por estas razones llamamos al
+modelo defendible para una prueba de concepto, no para producción.
+
+\paragraph{La adopción es bilateral.}
+Una clínica gana poco a menos que un laboratorio importe, y un laboratorio gana
+poco a menos que las clínicas emitan. El costo del laboratorio en nuestra configuración es un receptor,
+un mapeo de su catálogo a LOINC, y una configuración del conjunto de caracteres para
+nombres en español (Sección~\ref{sec:evaluation}). El costo de la clínica es un
+registro y, para un médico sin certificado, una mediana de 81~s por orden
+firmada. El puerto de emisión abierto reduce el costo de la clínica, porque un sistema de registros
+existente como OpenMRS necesita solo un atributo de proveedor y una importación
+de 4 a 7 entradas, independientemente del número de exámenes.
+
+\section{Limitaciones y amenazas a la validez}
+\label{sec:limitations}
+
+\paragraph{Sin usuarios reales.}
+No participaron médicos ni laboratorios reales. El esfuerzo de importación es un recuento de
+entradas a partir del código en un commit en la configuración por defecto, no una medición
+con usuarios, y no se midieron tasas de error. El tiempo del médico son tres ejecuciones de
+una persona que conoce el sistema, en una máquina y una red. Se tomó en
+el entorno de integración del proveedor, no en producción, por lo que el tiempo de validación
+de identidad puede diferir en el uso. La ruta de certificado propio no se cronometró con
+el firmador del proveedor, porque no se disponía de ningún certificado de prueba de una autoridad reconocida;
+solo se cronometró el firmador local. El catálogo LOINC y los mapeos
+son sintéticos, fueron construidos por el autor y no han sido comprobados contra
+loinc.org.
+
+\paragraph{Estándares y firma.}
+La guía de firma en la que nos apoyamos es de uso de prueba~\autocite{hl7r5signatures,hl7crmisign}.
+Nuestra firma no tiene marca de tiempo, por lo que no es XAdES-X-L, y no hay
+comprobación de revocación ni de cadena de confianza. La firma la realiza un servicio externo, por lo que
+el material de firma está en la memoria de un tercero durante la firma y no hacemos ninguna
+afirmación de equivalencia legal con una firma manuscrita~\autocite{ley67}. La
+prueba de alteración usó certificados autofirmados, y una orden íntegramente refirmada con
+otra clave se verifica. El verificador aún acepta una firma XAdES con SHA-1, con una
+advertencia, porque algunos firmadores la producen. Un mapeo LOINC erróneo no puede
+detectarse automáticamente~\autocite{lin2010loinc,park2025loinc}.
+
+\paragraph{El sistema de laboratorio.}
+OpenELIS no verifica firmas, por lo que el laboratorio confía en nuestro receptor
+y no directamente en la firma de la clínica. OpenELIS comprueba los nombres de los pacientes
+contra un conjunto de caracteres por sitio cuyo valor por defecto carece de las letras con tilde del español
+\emph{\'a, \'i, \'o, \'u}, por lo que un laboratorio hispanohablante debe cambiar
+esa configuración antes de entrar en operación. OpenELIS tampoco muestra la cédula de las
+órdenes entrantes, por lo que el funcionario busca por nombre o fecha. Solo se examinaron una
+versión de OpenELIS, una configuración local y una ejecución en vivo por medición, y
+el tiempo de entrega en vivo depende del intervalo de consulta periódica de 0 a 120~s.
+
+\paragraph{Privacidad.}
+El enlace es de portador: quien lo tenga puede leer la orden. Con pacientes reales,
+se aplicarían las reglas de protección de datos de salud~\autocite{lopdp2021}. Usamos
+solo datos sintéticos, por lo que este estudio no trató datos personales.
+
+\section{Conclusión y trabajo futuro}
+\label{sec:conclusion}
+
+Para RQ1, no encontramos ninguna descripción técnica pública de un intercambio digital de
+órdenes de laboratorio entre clínicas y laboratorios independientes en Ecuador, y el estatus legal de
+una orden firmada está abierto. Para RQ2, una orden FHIR codificada con LOINC se validó sin
+errores y se importó en un OpenELIS sin modificar con 10 a 11 entradas en lugar de
+31, pero solo para los exámenes que el laboratorio ha mapeado; el esfuerzo de mapeo
+recae en el laboratorio. Para RQ3, una orden emitida y firmada por la clínica
+detecta toda alteración de su contenido firmado, pero aún no puede distinguir a un
+emisor legítimo de un extraño.
+
+El trabajo futuro es un piloto con una clínica real y un laboratorio real, un registro
+de confianza de emisores, marcas de tiempo para alcanzar XAdES-X-L y un flujo de
+consentimiento para el paciente.
+
+\section*{Disponibilidad de datos y código}
+
+El servicio y la aplicación web de los médicos se publican bajo la
+licencia Apache-2.0 en \url{https://github.com/MrT-coder/lab-orders-fhir-public}
+y \url{https://github.com/MrT-coder/lab-orders-fhir-web-public}. Un comando de Docker
+Compose inicia toda la prueba de concepto. Todos los datos son sintéticos.
+Cada versión del servicio, incluidas las fuentes de este artículo, está archivada en
+Zenodo; el README del repositorio indica el DOI.
+
+\printbibliography
+\end{document}
