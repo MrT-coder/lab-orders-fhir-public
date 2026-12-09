@@ -6,30 +6,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{csquotes}
 \usepackage{hyperref}
+\usepackage{xurl}
+\emergencystretch=3em
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs}
 
 \usepackage[backend=biber,style=ieee]{biblatex}
 \addbibresource{../refs.bib}
 
-% DRAFT (2026-11-26). Intro, Background, Related work and Design are prose; later
-% sections are still intent comments mapping claims (C#, ../claims.md) and
-% decisions (D#, ../design-decisions.md). Cite only keys backed by verified claims.
-
-% TODO title: working title, refine after Results exist.
 \title{Signed, Patient-Carried Laboratory Orders with HL7 FHIR and LOINC:\\
-A Proof of Concept for Private Practice in Ecuador}
-\author{<Author>}
+A Proof of Concept and Evaluation on Synthetic Data for Private Practice in Ecuador}
+\author{Josue Bladimir Morales Llanganate\\
+  \small Independent researcher, Ecuador\\
+  \small ORCID: \href{https://orcid.org/0009-0004-2687-2314}{0009-0004-2687-2314}}
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% 150-200 words, written last.
-% Problem (paper orders re-typed by labs) -> gap (no order exchange evidence
-% in Ecuador) -> what we built (FHIR order + LOINC + XAdES/PAdES + SMART Health
-% Link, OpenMRS to OpenELIS) -> evaluation on synthetic data -> main result ->
-% main limits (no real labs, trial-use specs, signature legal status open).
-<Abstract>
+In private practice in Ecuador, laboratory orders usually travel on paper and the laboratory re-types each test into its own system. We found no published technical description of a digital exchange of such orders between independent clinics and laboratories in the country. We built a proof of concept in which a doctor issues an order as an HL7 FHIR R4 document with LOINC test codes, signed with XAdES and PAdES, and gives the patient a SMART Health Link as a QR code. The laboratory's receiver verifies the signature and writes the order to a FHIR store that an unmodified OpenELIS Global imports. On synthetic data, the signed document had no FHIR R4 validation errors, 27 of 30 clinic tests were orderable with reviewed LOINC mappings, and all 9 alterations of signed content were refused. Importing an order of 20 tests took 10 to 11 inputs instead of 31. A doctor without a certificate obtained a signed order in a median of 81 s. The main limits are that no real doctors or laboratories took part, that default OpenELIS imports only 4 of 27 tests, that an order wholly re-signed by a stranger still verifies, and that the legal status of the signature is open.
 \end{abstract}
 
 \section{Introduction}
@@ -50,10 +47,14 @@ Evidence about how laboratory orders actually move in Ecuador is scarce. In a
 public hospital studied in 2019, the doctor filled in a request form with the
 patient's data, the priority and the tests, and gave the patient verbal
 instructions, sometimes written on paper~\autocite{villegas2019hl7fhir}. The
-same study reports that Ministerial Agreement 00001190 of 2012 approved the
-use of HL7 standards and ordered their implementation across the national
-health system~\autocite{villegas2019hl7fhir}.
-% C3: secondary; replace with the primary Registro Oficial text when read.
+Ministry of Public Health states that Ministerial Agreements 1190 and 0009
+support the use of HL7 standards in all public providers of the national
+health system~\autocite{msp2023agenda}, and its digital health agenda for
+2023--2027 plans a laboratory information system built on interoperability
+standards and an electronic signature system for the documents of the
+clinical record~\autocite{msp2023agenda}. These are plans for the public
+sector; they say nothing about orders that leave private practice.
+% C37, C38 (C3 kept as secondary: sources disagree on the year of 1190).
 Public open data from the Ministry of Public Health does not show what is
 ordered: the 2020 dataset counts laboratory exams in a single field per
 province, canton and service, with no breakdown by test and no code
@@ -62,10 +63,14 @@ system~\autocite{msp2022labexams}.
 The closest prior work in Ecuador built a laboratory system on HL7 FHIR for a
 public hospital, but it exchanges results, not orders, and its exchange between
 two facilities used a simulated second facility running the same
-application~\autocite{villegas2019hl7fhir,villegas2019article}. We found no
-public evidence of a digital exchange of laboratory orders between independent
-clinics and laboratories in the country. Absence of evidence is not evidence
-of absence, and we state this as a limit of our search.
+application~\autocite{villegas2019hl7fhir,villegas2019article}. In private
+practice, a press report describes a commercial platform that connects doctors
+with pharmacies, insurers and laboratory networks~\autocite{vistazo2026reliv},
+but it names no standard and gives no technical detail. We found no public
+technical description of a digital exchange of laboratory orders between
+independent clinics and laboratories in the country. Absence of evidence is not
+evidence of absence, and we state this as a limit of our search.
+% C39.
 
 We ask three questions. RQ1: how are laboratory orders exchanged between
 private practice and laboratories in Ecuador, and which standards and
@@ -76,10 +81,10 @@ privacy model is defensible for an order that the patient carries?
 Our contributions are: (1) an order model on HL7 FHIR R4 with LOINC test
 codes; (2) a signature and transport design for an order that the patient
 carries to a laboratory of their choice; (3) a working proof of concept
-between two unmodified open-source systems, OpenMRS on the clinic side and
-OpenELIS Global on the laboratory side; (4) an evaluation on synthetic data;
+between two unmodified open-source systems, OpenMRS~\autocite{mamlin2006openmrs} on the clinic side and
+OpenELIS Global~\autocite{openelisrepo} on the laboratory side; (4) an evaluation on synthetic data;
 and (5) an open artifact that runs locally with Docker Compose.
-% TODO cite OpenMRS / OpenELIS once their sources are carded.
+% Claims: C32, C33.
 
 \section{Background}
 \label{sec:background}
@@ -106,10 +111,11 @@ with no binding~\autocite{behdrp}. No specification we read forces a single
 code system for the tests in an order.
 
 \subsection{LOINC and catalog mapping}
-% Claims: C14, C15.
-% TODO cite a primary LOINC source for the definition sentence.
+% Claims: C14, C15, C31.
 
-LOINC gives universal names and codes for what a laboratory measures. Each
+LOINC is the international standard for identifying health observations,
+measurements and documents, developed and maintained by the Regenstrief
+Institute~\autocite{loincstart}. It gives universal names and codes for what a laboratory measures. Each
 laboratory, however, has its own local catalog, and mapping local codes to
 LOINC is error-prone even in large institutions. In a one-tenth sample of 884
 mappings from three institutions, 4 tests were mapped to unrelated LOINC codes
@@ -186,7 +192,17 @@ the Central Bank and the tooling did not work well on the Linux workstations in
 use~\autocite{villegas2019hl7fhir}. These are reasonable choices for a single
 public hospital; they leave open the case we study, where the order crosses
 from one organization to another that it does not know.
-% TODO other Ecuadorian work (UTPL MEDLAB, Reliv) only with a verified source.
+A 2023 undergraduate thesis built a prototype module on FHIR, over the Odoo
+platform, for clinical laboratory result reports at the MEDLAB specialty
+centre, covering the process from the laboratory order to the delivery
+of the report~\autocite{asqui2023medlab}. It also works inside a single
+centre: no order leaves it for another organization.
+Maxi and Morocho designed a framework to integrate medical information
+systems in Ecuador with HL7 and FHIR, deriving its resources from the national
+single clinical record and coding diagnoses with ICD-10 in
+Spanish~\autocite{maxi2022fhir}; laboratory orders and LOINC do not appear in
+it.
+% Claims: C35, C36. (The UTN Hospital Antonio Ante work is villegas2019hl7fhir/article above.)
 
 Outside Ecuador, the HL7 Europe Laboratory guide~\autocite{hl7eu2lab} and the
 Belgian referral prescription~\autocite{behdrp} model laboratory orders, but
@@ -206,20 +222,55 @@ where a source exists. Where no source exists, we say so and argue the choice;
 those choices are also listed in Section~\ref{sec:limitations}.
 
 \subsection{Scenario and architecture}
-% D9, D11. TODO cite OpenMRS and OpenELIS sources once carded (D9 wiki pages unverified).
+% D9, D11, C32, C33, C34. (D9 wiki pages unverified.)
 
 We use a hypothetical but concrete case: a doctor in a small private clinic
 orders twenty tests for a patient, and the patient takes the order to a
 private laboratory in another city. Three parties are involved. System~A is
 the clinic's record system, where the order is created; in our proof of
-concept this is OpenMRS. Our service turns that order into a signed,
+concept this is OpenMRS~\autocite{mamlin2006openmrs}, an open-source
+record system meant as a foundation for EMR development in developing
+countries. Our service turns that order into a signed,
 portable order and gives the patient a QR code. System~B is the laboratory
-information system; in our proof of concept this is OpenELIS Global. A and B
+information system; in our proof of concept this is OpenELIS Global, an
+open-source laboratory information system~\autocite{openelisrepo} in use in
+more than a hundred laboratories in C\^ote d'Ivoire~\autocite{he2023openelis}. A and B
 do not know each other and share nothing except FHIR and LOINC. This is the
 property that the paper order already has, and the one we want to keep: any
 laboratory can read it, without prior agreements between clinic and
 laboratory.
-% TODO figure: architecture diagram (A -> service -> QR/patient -> receiver -> lab FHIR store -> B).
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=24mm, font=\footnotesize},
+  lab/.style={draw, dashed, rounded corners=2pt, inner sep=3mm},
+  arr/.style={-{Stealth}, thick},
+  note/.style={font=\scriptsize\itshape}]
+  \node[box] (front) {Doctor web app\\or OpenMRS};
+  \node[box, right=of front] (issuer) {Issuing service\\(sign)};
+  \node[box, right=of issuer] (shl) {SHL + QR};
+  \node[box, below=of shl] (patient) {Patient};
+  \node[box, left=of patient] (recv) {Lab receiver\\(verify)};
+  \node[box, left=of recv] (store) {Lab FHIR store};
+  \node[box, below=of store] (lis) {OpenELIS};
+  \draw[arr] (front) -- (issuer);
+  \draw[arr] (issuer) -- (shl);
+  \draw[arr] (shl) -- (patient);
+  \draw[arr] (patient) -- (recv);
+  \draw[arr] (recv) -- (store);
+  \draw[arr] (store) -- (lis);
+  \node[note, above=1mm of front] {system A};
+  \node[note, right=2mm of lis] {system B};
+\end{tikzpicture}}
+\caption{Architecture of the proof of concept. The doctor's front end sends a
+source order to the issuing service, which signs it and returns a SMART Health
+Link shown as a QR code. The patient carries it to the laboratory, where the
+receiver verifies the signature and writes the order to the laboratory's FHIR
+store, from which OpenELIS imports it.}
+\label{fig:architecture}
+\end{figure}
 
 \subsection{Order model}
 % D1, D2, D8. Claims C9, C10, C23, C24.
@@ -268,10 +319,12 @@ for every incoming order. This workflow is our design; the sources only show
 that unreviewed mappings are unreliable.
 
 \subsection{Signature and integrity}
-% D4, D5, D6. Claims C16, C17, C18, C19, C20.
+% D4, D5, D6. Claims C16, C17, C18, C19, C20, C30.
 
 The order is signed in its XML representation with XAdES, and that signed XML
-is the source of truth. FHIR R5 recommends W3C XML or JSON signatures, so an
+is the source of truth. XAdES builds on XML digital signatures with qualifying
+properties~\autocite{etsien31913201}; its PDF counterpart, PAdES, builds on PDF
+signatures~\autocite{etsien31914201}. FHIR R5 recommends W3C XML or JSON signatures, so an
 XML signature is within the guidance~\autocite{hl7r5signatures}. We chose XML
 for a practical reason: the signing service available to us signs XML
 (XAdES) and PDF (PAdES), but not JSON. Because the signature covers the XML
@@ -305,7 +358,9 @@ recommendation for long-term signatures~\autocite{hl7r5signatures}.
 The patient carries the order as a SMART Health Link (SHL) printed as a QR
 code. An SHL encodes a manifest URL with at least 256 bits of entropy and a
 43-character decryption key; the files behind the URL are encrypted with JWE
-(\texttt{dir}, \texttt{A256GCM})~\autocite{shlspec}. The key travels only in
+(\texttt{dir}, \texttt{A256GCM})~\autocite{shlspec}. In a compact JWE with
+\texttt{dir}, a shared symmetric key is the content encryption key~\autocite{rfc7516},
+and \texttt{A256GCM} is AES-GCM with a 256-bit key~\autocite{rfc7518}. The key travels only in
 the QR, so the server that stores the file cannot read it, and the laboratory
 needs no prior configuration to open it.
 
@@ -334,7 +389,7 @@ hint~\autocite{shlspec}, so the expiry policy is ours to define and remains
 open.
 
 \subsection{Delivery to the laboratory}
-% D10, D11. Evidence: OpenELIS source code read and run (2026-11-11). TODO cite OpenELIS repository.
+% D10, D11. Evidence: OpenELIS source code read and run (2026-11-11).
 
 At the laboratory, a small receiver scans the QR, downloads and decrypts the
 file, verifies the XAdES signature and the PDF hash, and only then writes the
@@ -355,46 +410,497 @@ in the receiver, and the laboratory trusts its own receiver rather than the
 clinic's signature directly. The receiver is the minimum adoption cost we ask
 of a laboratory.
 
+\subsection{Doctor enrolment and signing}
+\label{sec:enrolment}
+% D13, D14. Our design; no external source beyond the provider's public site.
+
+The issuing service is an open port: one HTTP API that takes a FHIR R4 source
+order (a Patient, a Practitioner and one \texttt{ServiceRequest} per test, with
+the clinic's local codes) and returns the signed link and its QR code. The
+service does not depend on which front end sends the order. We built two
+clients of the same port to show this. The first is a web application for
+doctors (a single-page application) that handles enrolment, patient and order
+entry, signing and the QR code. The second is OpenMRS, the clinic record
+system of our scenario. OpenMRS stays unmodified and keeps only one provider
+attribute that holds the doctor's identifier in our service. The doctor, signed
+in to the web application, imports the lab orders of an OpenMRS encounter; the
+service reads them with its own service account, keeps those whose orderer is
+the provider bound to that doctor, matches each test to the catalogue by the
+LOINC coding that OpenMRS emits, and creates the pending order through the same
+path as an order typed in the web application.
+
+Signing happens only in our service, after a one-time enrolment by one of two
+routes. In route~(a) the doctor already has a certificate: they upload their
+PKCS\#12 file and its password once. The service seals both under a key
+derived from a passphrase that the doctor creates, using Argon2id with a
+server-side pepper, and encrypts them with AES-GCM. RFC~9106 makes Argon2id
+the mandatory Argon2 variant and recommends it when side-channel attacks are a
+concern~\autocite{rfc9106}; our parameters (64~MiB of memory, three passes,
+one lane) are our own choice. Each signing request then
+asks only for that passphrase, and the number of failed attempts is limited. In
+route~(b) the doctor has no certificate. The service uses the transactional
+signature of FirmaSegura (\url{https://firmaseguraec.com}), a provider of
+electronic signatures: for each order the doctor validates their identity at
+the provider, the provider issues a certificate for that single signature, the
+service uses it once and discards it, and biometric data is not kept. The
+personal data that the transactional request needs is sealed under the
+doctor's passphrase in the same way as route~(a). Passphrases, certificates
+and passwords are never logged. In both routes the signing material is
+decrypted in the server's memory while the signature is created, so the
+limitation on exclusive control discussed above applies to both.
+
 \section{Implementation}
 \label{sec:implementation}
-% Stack: Spring Boot + HAPI FHIR, Docker Compose, signer mock for CI.
-% Build plan steps 1-5 (design-decisions.md, D11). Repository link.
-% TODO: fill after implementation.
+
+The issuing service and the receiver are one Java~17 application built with
+Spring Boot~4.2.0. It uses HAPI FHIR~9.0.0 for the FHIR R4 model and the
+validator, and the EU Digital Signature Service library (DSS~6.5.1) for XAdES
+and PAdES. Doctor accounts and the sealed signing material are kept in
+PostgreSQL. The doctors' web app is a separate Nuxt single-page application
+that talks to the service only through its public API. The laboratory's FHIR
+store is a HAPI FHIR server (v7.4.0), and the laboratory information system
+is OpenELIS Global, used unmodified.
+
+The code follows a hexagonal layout, so that each external dependency sits
+behind a port. \texttt{SigningPort} signs XML and PDF; it has a local DSS
+implementation for development and tests, and an adapter for the FirmaSegura
+signer. \texttt{TransactionalSignatureProvider} obtains the one-use
+certificate of route~(b) from the provider. \texttt{LabFhirStore} writes the
+received order to the laboratory's FHIR server. Replacing a provider or a store
+means writing one adapter.
+
+The receiver is a small web page at the laboratory. The clerk pastes the
+SMART Health Link or uploads a photo of the QR code, or scans it with the
+device camera. The receiver downloads and decrypts the file, verifies both
+signatures and the hash, reads the order from the signed XML only, and writes it
+to the laboratory's FHIR store. An order that was already received is not
+written twice.
+
+The test suite has 259 tests. Interoperability tests against a real signer and
+a real FHIR store run only when their environment is set. The code is
+published in two repositories under the Apache-2.0 licence: the service
+(\url{https://github.com/MrT-coder/lab-orders-fhir-public}) and the doctors'
+web application
+(\url{https://github.com/MrT-coder/lab-orders-fhir-web-public}). A single
+Docker Compose command starts the whole proof of concept: the service, the
+web application, PostgreSQL and the laboratory's FHIR store. The signing
+pepper is set once in a local environment file, and all data are synthetic.
+OpenELIS is not part of that stack; it is pointed at the laboratory's FHIR
+store as its remote source.
 
 \section{Evaluation}
 \label{sec:evaluation}
-% Synthetic data only. Planned measures (design-decisions.md, open decisions):
-% (1) FHIR conformance of the Bundle (validator);
-% (2) LOINC mapping coverage on a synthetic catalog;
-% (3) end-to-end time for an order with 20 tests;
-% (4) tamper test: alter a test in the XML or the PDF, measure detection;
-% (5) import vs transcription (simulated, state it).
-% TODO: fill after evaluation runs.
+
+All runs took place on 8--9 December 2026 on one local machine (20 CPUs,
+Java~17). All data are synthetic. The orders come from a synthetic menu of 30
+common tests of a private clinic, whose LOINC codes were chosen by the author
+and have not yet been checked against loinc.org. The measurements are
+automated tests that can be rerun, and the raw outputs are in the repository.
+
+\subsection{FHIR conformance}
+
+We issued orders of 1, 5 and 20 tests, wrote each as the XML document that is
+signed, and validated it with the HAPI instance validator against base FHIR R4.
+No terminology server was used, so codes are not checked against LOINC itself.
+
+\begin{table}[t]
+\centering
+\caption{Validation of the signed document against base FHIR R4.}
+\label{tab:conformance}
+\begin{tabular}{rrrr}
+\toprule
+Tests & Size (bytes) & Errors & Warnings \\
+\midrule
+1  & 2\,729  & 0 & 6 \\
+5  & 7\,099  & 0 & 18 \\
+20 & 23\,556 & 0 & 63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+There are no errors at any size (Table~\ref{tab:conformance}). Every warning
+is of one of three kinds: resources without narrative (a best-practice rule),
+LOINC codes that the validator cannot check without a terminology server, and
+the clinic's local code system, which is unknown by design. We validated
+against base R4 only; no implementation guide profile exists for this use.
+
+\subsection{LOINC mapping coverage}
+
+On the clinic side we counted the catalogue tests that can be ordered: only
+reviewed mappings are accepted, and an order with any other test is refused as
+a whole. On the laboratory side we matched the orderable tests against an
+export of the live OpenELIS catalogue, because OpenELIS matches a test only by
+LOINC.
+
+\begin{table}[t]
+\centering
+\caption{LOINC mapping coverage.}
+\label{tab:loinc}
+\begin{tabular}{p{0.58\columnwidth}p{0.32\columnwidth}}
+\toprule
+Side & Result \\
+\midrule
+Clinic: orderable (reviewed) & 27 of 30 (90\,\%) \\
+Clinic: proposed, not reviewed & 2 \\
+Clinic: no mapping & 1 \\
+OpenELIS: active tests with LOINC & 23 of 164 (12 distinct codes) \\
+Orderable clinic tests that OpenELIS imports & 6 of 27 (22\,\%); 4 of 27 (15\,\%) in the untouched default catalogue \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The clinic side is under the clinic's control and reaches 90\,\% with one
+review step. The two tests proposed but not reviewed are the urinalysis panel
+and the erythrocyte sedimentation rate, whose content or method varies by
+laboratory; stool ova and parasites has no mapping. The laboratory side limits
+the result: the default OpenELIS catalogue carries LOINC on few tests. Nine of
+the 21 missing tests exist in it by name but have no LOINC (for example
+creatinine, total and HDL cholesterol, triglycerides, blood cell counts, ALT
+and AST); the rest (for example HbA1c, TSH and PSA) are not in the catalogue.
+A laboratory that adopts the scheme has to map its catalogue first. Mapping one
+test from the OpenELIS interface took about 3.7 minutes for a first-time user.
+The catalogue and its mappings are synthetic and built by the author, and the
+author judged the name equivalences.
+
+\subsection{End-to-end time for an order with 20 tests}
+
+In process, we ran the whole chain 30 times after 5 warm-up runs: source order,
+document, XAdES and PAdES signature with the local signer, encrypted SMART
+Health Link, receiver (download, decrypt, verify, map) and write to a HAPI FHIR
+v7.4.0 store.
+
+\begin{table}[t]
+\centering
+\caption{Time per stage for an order of 20 tests (30 runs, local signer).}
+\label{tab:timing}
+\begin{tabular}{lrr}
+\toprule
+Stage & Median (ms) & p95 (ms) \\
+\midrule
+Issue the FHIR document & 1.7 & 4.8 \\
+Sign XML and PDF & 85.6 & 113.3 \\
+Issue the link (encrypt, store) & 27.0 & 35.8 \\
+Receive and write to the lab store & 172.7 & 290.9 \\
+\textbf{Total} & \textbf{281.7} & \textbf{429.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The chain takes under half a second (Table~\ref{tab:timing}). In a live run
+we posted the 20-test link to the receiver page and measured until OpenELIS
+(unmodified \texttt{develop} image) set the Task to \texttt{accepted}. The
+Task appeared in the laboratory store after 0.4~s, OpenELIS picked it up after
+94.7~s and accepted it after 96.9~s. Laboratory-side delivery is therefore
+dominated by the OpenELIS poll interval (120~s by default); its processing took
+2.2~s. OpenELIS wrote one electronic order per \texttt{ServiceRequest}: 6
+\texttt{Entered} (the LOINC codes it knows) and 14 \texttt{NonConforming}. It
+does not reject the whole order. This is a single live run on one machine, and
+the poll wait lies between 0 and 120~s depending on timing.
+
+\subsection{Tamper test}
+
+We issued a signed 20-test order as a link and altered the file as a link
+holder could (who holds the key and can decrypt and re-encrypt) or as someone
+without the key could, then opened it in the receiver.
+
+\begin{table}[t]
+\centering
+\caption{Tamper cases and the receiver's response.}
+\label{tab:tamper}
+\footnotesize
+\begin{tabular}{llp{0.14\columnwidth}}
+\toprule
+Case & Change & Refused \\
+\midrule
+X1 & XML: one test replaced & yes \\
+X2 & XML: patient name changed & yes \\
+X3 & XML: one \texttt{ServiceRequest} removed & yes \\
+X4 & XML: another valid order, same doctor & yes \\
+P1 & PDF: one signed byte changed & yes \\
+P2 & PDF: bytes appended after the signature & yes \\
+P3 & PDF: PDF of another order, same doctor & yes \\
+P4 & PDF: same content re-signed by another key & yes \\
+E1 & Ciphertext changed without the key & yes \\
+O1 & Outer JSON: patient name changed & no effect \\
+S1 & Whole order changed and re-signed by another key & \textbf{no} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every change to signed content was refused (9 of 9 cases, X1--X4, P1--P4 and
+E1; Table~\ref{tab:tamper}). Changing the outer JSON has no effect, because the
+wrapper is never read for content. One forgery is not detected: an order made
+and signed entirely by someone else (S1) verifies, because the receiver checks
+that the signature is valid, not whom it belongs to. Only the signer name shown
+to the laboratory reveals it. This is the open question of trust between
+strangers, which needs an issuer registry or directory. The test used
+self-signed certificates and no revocation or trust-chain check.
+
+\subsection{Import versus transcription}
+
+We counted the inputs that a laboratory clerk makes for one order of one new
+patient with $N=20$ single tests; the measure is the step count, not time. The
+counts come from the OpenELIS React frontend at one commit, with a file and
+line citation per field, for the default configuration (national ID, sex and
+birth date are required for a patient; the requester is not). In the running
+image, as in that commit, the \emph{Enter order} button opens the manual Add
+Order wizard and nothing is saved automatically.
+
+\begin{table}[t]
+\centering
+\caption{Clerk inputs for one new patient and $N=20$ tests.}
+\label{tab:steps}
+\begin{tabular}{p{0.62\columnwidth}r}
+\toprule
+Flow & Inputs \\
+\midrule
+Transcription (Add Order wizard) & $N+11=31$ \\
+Import, our receiver page (paste the link or upload the QR photo, \emph{Receive}) & 2 \\
+Import, OpenELIS Electronic Orders page & 8--9 \\
+\textbf{Import total} & \textbf{10--11} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Importing needs about a third of the inputs for 20 tests, and the count does
+not grow with the number of tests (Table~\ref{tab:steps}). It also replaces
+typing the national ID and birth date and picking 20 tests from a list with
+confirming pre-filled data, which is where transcription errors arise. In the
+worst case the pre-fill does not work: the patient is not found and each test
+needs its sample type chosen, so import costs up to $8+3+N=31$, about the same
+as transcription. Tests whose LOINC the laboratory does not carry arrive as
+\texttt{NonConforming} and the clerk handles them by hand. The counts come from
+code at one commit in the default configuration, not from users; which patient
+fields OpenELIS pre-fills from a FHIR order was not read in its backend code;
+menu navigation is not counted; and no error rates were measured.
+
+\subsection{Doctor side: steps and time}
+
+We counted the doctor's inputs in the reference web application by the same
+rule (one field, selection, checkbox or submit counts one; menu navigation is
+not counted), from its code with a citation per input.
+
+\begin{table}[t]
+\centering
+\caption{Doctor inputs; $N$ is the number of tests, existing patient.}
+\label{tab:doctorsteps}
+\begin{tabular}{p{0.52\columnwidth}rr}
+\toprule
+Flow & Inputs & $N=20$ \\
+\midrule
+One-time setup, own certificate & 9 & 9 \\
+One-time setup, transactional profile & 9 & 9 \\
+Order for an existing patient & $N+2$ & 22 \\
+Sign, own certificate & 2 & 2 \\
+Sign, transactional & 4--5 & 4--5 \\
+Hand the QR to the patient & 1 & 1 \\
+\textbf{Own certificate, total} & $N+5$ & \textbf{25} \\
+\textbf{Transactional, total} & $N+7$ to $N+8$ & \textbf{27--28} \\
+\textbf{OpenMRS import, own / transactional} & 4 / 6--7 & 4 / 6--7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A new patient adds 6 to 8 inputs when needed. The OpenMRS import counts one
+\emph{Import} input and then the signing and the hand-over, and is independent
+of $N$.
+
+For time, the author acted as the doctor in a live run of the transactional
+route against the provider's integration environment, on one machine, with the
+certificate issued after the identity validation and signed by the provider's
+signer service. Three orders of 20 tests (one of 21) for an existing patient
+were timed by an optional timer in the web application, from opening
+\emph{New order} to the signed order, in three phases: order, signing, and wait
+(the identity validation at the provider and the signing on the server).
+
+\begin{table}[t]
+\centering
+\caption{Time to a signed order, transactional route (seconds).}
+\label{tab:doctortime}
+\begin{tabular}{lrrrr}
+\toprule
+Run & Order & Signing & Wait & Total \\
+\midrule
+1 & 24.2 & 8.9 & 33.4 & 66.4 \\
+2 & 28.5 & 20.1 & 32.3 & 80.9 \\
+3 & 23.0 & 52.8$^{*}$ & 32.4 & 108.3 \\
+\textbf{Median} & \textbf{24.2} & \textbf{20.1} & \textbf{32.4} & \textbf{80.9} \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{*}$ The provider rejected the first face validation; the doctor started again.}
+\end{tabular}
+\end{table}
+
+A signed order of 20 tests took the doctor between 66 and 108~s (median 81~s)
+with no certificate of their own (Table~\ref{tab:doctortime}). About 32~s of
+this is the identity validation at the provider, and it was steady across runs.
+Signing on the server took about 1~s (median 950~ms to sign, 51~ms to verify,
+30~ms for the link, 1\,037~ms in total), most of it in the signer service; the
+first signing after start-up took 2\,297~ms. Filling in the order took about
+24~s. With an own certificate the validation and its wait are not needed, but
+that route was not timed with the provider's signer, since no test certificate
+of a recognized authority was available; only the local signer was timed
+(under 0.3~s, as in the previous section). These are three runs by one person
+who knows the system, on one machine and one network, in the provider's
+integration rather than production environment; this is not a user study. The
+time to read the provider's terms is part of the signing phase. No error rate
+is measured beyond the one rejected face validation.
+
+\subsection{End to end with the real signer}
+
+One order from the previous measurement (20 tests, transactional route, signed
+by the provider's signer service with the certificate issued after identity
+validation) was taken through the laboratory side. Its link was pasted on the
+receiver page, the receiver wrote the Task to the laboratory's store, and
+OpenELIS (the same unmodified image) picked it up. The Task appeared after
+0.8~s and OpenELIS accepted it after 82.7~s. The whole chain works with a real
+certificate: the receiver verified the signature, and OpenELIS created one
+electronic order per test (6 \texttt{Entered}, 14 \texttt{NonConforming}, as
+before). A second order, from a demo doctor with the local signer, was received
+from a photo of its QR code to exercise that path.
+
+The run produced three findings. First, OpenELIS at first rejected the demo
+order with the message ``invalid name format, possibly illegal character'' for
+the patient's first and last name. OpenELIS checks names against a per-site
+character set; its default holds French accented letters but not the Spanish
+\emph{\'a, \'i, \'o, \'u}. The Task stayed \texttt{requested} and failed on
+every poll. After those letters were added to both settings and OpenELIS was
+restarted, the next poll accepted it. This is a laboratory configuration step
+that a Spanish-speaking laboratory has to take before going live. Second, the
+national-ID column of the OpenELIS incoming orders stays empty for our orders,
+so the clerk searches by name or date instead. Third, the issuer's public link
+base must be set to the address where the service is reachable; its default
+produced links that the laboratory could not open in this setup.
 
 \section{Discussion}
 \label{sec:discussion}
-% Answer RQ1-RQ3 one by one.
-% Why the issuer is the clinic, not the patient (contrast with SHL's position
-% that content signatures are weak when the patient generates data).
-% Adoption is two-sided: labs must accept importing.
+
+\paragraph{RQ1: how orders are exchanged and which rules apply.}
+The evidence we found describes a paper request that the patient carries and
+the laboratory re-types~\autocite{villegas2019hl7fhir}. The Ministry backs HL7
+for public providers and plans a laboratory information system and a signature
+system~\autocite{msp2023agenda}, and the one
+prior Ecuadorian FHIR laboratory system we found exchanges results, not
+orders~\autocite{villegas2019article}. Public open data does not show what is
+ordered~\autocite{msp2022labexams}. A commercial platform reports links with
+laboratory networks without describing how~\autocite{vistazo2026reliv}. We
+found no technical description of a digital exchange of orders between
+independent clinics and laboratories, and we state this as a limit of our
+search, not as a proven absence. Which rules govern a signed order remains
+partly open: electronic signatures have the legal effect of a handwritten
+one under conditions that our external signer does not clearly
+meet~\autocite{ley67}, health data is a special category under the data
+protection law~\autocite{lopdp2021}, and whether a laboratory order must be
+signed at all is unknown to us.
+
+\paragraph{RQ2: import by a laboratory with its own catalogue.}
+The answer depends on which side we look at. The order itself is sound: the
+signed document had no validation errors against base R4 at 1, 5 and 20 tests
+(Table~\ref{tab:conformance}), and on the clinic side one review step made 27
+of 30 tests orderable. The laboratory side limits the result. The default
+OpenELIS catalogue carries LOINC on 23 of its 164 active tests, and it imports
+6 of the 27 orderable tests (4 in the untouched default), so the other tests
+arrive as \texttt{NonConforming} and need manual handling
+(Table~\ref{tab:loinc}). A laboratory has to map its catalogue to LOINC before
+it benefits, and published audits show that such mapping needs expert
+review~\autocite{lin2010loinc,park2025loinc}; mapping one test took about 3.7
+minutes for a first-time user in our run. When the codes match, importing needs
+10 to 11 inputs for 20 tests instead of 31, independent of the number of tests
+(Table~\ref{tab:steps}). So the effort is low per order, and the mapping effort
+is paid once and is not low. We did not measure error rates, so we make no
+claim about fewer transcription errors.
+
+\paragraph{RQ3: trust and privacy model.}
+We chose a model in which the issuer is the clinic, not the patient. The
+signature identifies the clinic, which is the party that attests the order, and
+the patient only carries it. This differs from Kill the Clipboard, where the
+patient's application generates the content~\autocite{ktc2026}, and it matters
+because SHL itself leaves content signatures undefined~\autocite{shlspec}: a
+signature by the patient would show nothing about who ordered the tests. The
+tamper test supports the integrity part of the model: all 9 alterations of
+signed content were refused. It also shows its limit: an order made and signed
+entirely by someone else verifies, because the receiver checks the signature
+and not the signer's identity. Defending the model between strangers needs an
+issuer registry. The bearer link is a privacy limit that we accept for this
+study, which uses synthetic data only, and the signing material is in a third
+party's memory while the signature is created, which conflicts with the
+exclusive-control requirement~\autocite{ley67}. For these reasons we call the
+model defensible for a proof of concept, not for production.
+
+\paragraph{Adoption is two-sided.}
+A clinic gains little unless a laboratory imports, and a laboratory gains
+little unless clinics issue. The laboratory's cost in our setup is a receiver,
+a LOINC mapping of its catalogue, and a configuration of the character set for
+Spanish names (Section~\ref{sec:evaluation}). The clinic's cost is an
+enrolment and, for a doctor without a certificate, a median of 81~s per signed
+order. The open issuing port lowers the clinic's cost, because an existing
+record system such as OpenMRS needs only one provider attribute and an import
+of 4 to 7 inputs, independent of the number of tests.
 
 \section{Limitations and threats to validity}
 \label{sec:limitations}
-% No real doctors or labs; import effort is simulated.
-% Trial-use specifications (C16, C17); no timestamp, so not XAdES-X-L (C17).
-% External signer vs exclusive control (C20); no revocation check.
-% Wrong LOINC mapping cannot be detected automatically (C14, C15).
-% Bearer link; OpenELIS does not verify signatures (trust moves to our receiver).
-% Whether lab orders must be signed in Ecuador is unknown.
-% Real data would fall under LOPDP art. 32 (C21).
+
+\paragraph{No real users.}
+No real doctors or laboratories took part. The import effort is a count of
+inputs from code at one commit in the default configuration, not a measurement
+with users, and no error rates were measured. The doctor timing is three runs by
+one person who knows the system, on one machine and one network. It was taken in
+the provider's integration environment, not in production, so the identity
+validation time may differ in use. The own-certificate route was not timed with
+the provider's signer, because no test certificate of a recognized authority
+was available; only the local signer was timed. The LOINC catalogue and mappings
+are synthetic, were built by the author, and have not been checked against
+loinc.org.
+
+\paragraph{Standards and signature.}
+The signature guidance we rely on is trial use~\autocite{hl7r5signatures,hl7crmisign}.
+Our signature has no timestamp, so it is not XAdES-X-L, and there is no
+revocation or trust-chain check. The signing is done by an external service, so
+the signing material is in a third party's memory during signing and we make no
+claim of legal equivalence to a handwritten signature~\autocite{ley67}. The
+tamper test used self-signed certificates, and an order wholly re-signed by
+another key verifies. The verifier still accepts a SHA-1 XAdES signature, with a
+warning, because some signers produce one. A wrong LOINC mapping cannot be
+detected automatically~\autocite{lin2010loinc,park2025loinc}.
+
+\paragraph{The laboratory system.}
+OpenELIS does not verify signatures, so the laboratory trusts our receiver
+rather than the clinic's signature directly. OpenELIS checks patient names
+against a per-site character set whose default lacks the Spanish accented
+letters \emph{\'a, \'i, \'o, \'u}, so a Spanish-speaking laboratory must change
+that setting before going live. OpenELIS also does not show the national ID of
+incoming orders, so the clerk searches by name or date. Only one OpenELIS
+version, one local setup and one live run per measurement were examined, and
+the live delivery time depends on the poll interval of 0 to 120~s.
+
+\paragraph{Privacy.}
+The link is a bearer: whoever holds it can read the order. With real patients,
+the data protection rules for health data would apply~\autocite{lopdp2021}. We
+used synthetic data only, so this study processed no personal data.
 
 \section{Conclusion and future work}
 \label{sec:conclusion}
-% Short answer to the RQs; future: real-lab pilot, issuer trust registry,
-% timestamps (XAdES-X-L), consent flow, Spanish version.
+
+For RQ1, we found no public technical description of a digital exchange of
+laboratory orders between independent clinics and laboratories in Ecuador, and the legal status of
+a signed order is open. For RQ2, a FHIR order coded with LOINC validated without
+errors and imported into an unmodified OpenELIS with 10 to 11 inputs instead of
+31, but only for the tests that the laboratory has mapped; the mapping effort
+falls on the laboratory. For RQ3, an order issued and signed by the clinic
+detects every alteration of its signed content, but it cannot yet tell a
+legitimate issuer from a stranger.
+
+Future work is a pilot with a real clinic and a real laboratory, an issuer
+trust registry, timestamps to reach XAdES-X-L, a consent flow for the patient,
+and a Spanish version of this paper.
 
 \section*{Data and code availability}
-% Repository URL, license, Zenodo DOI if released.
+
+The service and the doctors' web application are published under the
+Apache-2.0 licence at \url{https://github.com/MrT-coder/lab-orders-fhir-public}
+and \url{https://github.com/MrT-coder/lab-orders-fhir-web-public}. One Docker
+Compose command starts the whole proof of concept. All data are synthetic.
+% TODO Zenodo DOI after the v1.0 release (owner's next step).
+A Zenodo DOI will be added on release.
 
 \printbibliography
 \end{document}

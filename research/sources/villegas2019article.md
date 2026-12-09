@@ -25,3 +25,5 @@
 - Venue and publication year not stated (2019 inferred from PDF metadata); not shown to be peer reviewed.
 - Old FHIR version (STU3-era names); stack PHP/CodeIgniter.
 - Overlaps with the thesis; treat as the same study.
+
+- 2026-12-09: the old ARTÍCULO.pdf URL returns 410; refs.bib now points to the repository record https://repositorio.utn.edu.ec/handle/123456789/9124 (owner pasted it: same author, title, year, director Pablo Andrés Landeta López, Master en Ingeniería de Software).
