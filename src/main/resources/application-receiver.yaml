@@ -1,0 +1,25 @@
+# Lab receiver (build plan step 4): mvn spring-boot:run -Dspring-boot.run.profiles=receiver
+server:
+  port: 8081
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  autoconfigure:
+    # The receiver runs standalone in a lab: no database, so none of the doctor-accounts persistence starts.
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+laborders:
+  receiver:
+    # Sent as the SHL recipient, and the name of the lab Practitioner if it has to be created.
+    lab-name: Synthetic Lab
+    # UUID of the lab Practitioner; OpenELIS must poll for it: remote.source.identifier=Practitioner/<owner-id>
+    owner-id: 5b0c6f3e-8c0e-4b7a-9a43-2f7d9b1c6e01
+    # The lab's own FHIR store, the one OpenELIS reads (remote.source.uri).
+    fhir-url: http://localhost:8090/fhir
+    download-timeout: 10s
+    max-file-size: 5MB

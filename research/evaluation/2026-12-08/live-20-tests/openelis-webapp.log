@@ -1,0 +1,45 @@
+2026-12-08T19:20:28.065+0000 -- WARN -- Class: FhirApiWorkFlowServiceImpl, Method: getTaskLoctionFromServer, Warning:remoteTask doesn&#39;t reference a Location
+2026-12-08T19:20:28.102+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PERSON, referenceId: 5
+2026-12-08T19:20:29.956+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PERSON, referenceId: 6
+2026-12-08T19:20:29.963+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PATIENT, referenceId: 3
+2026-12-08T19:20:29.968+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PATIENT_IDENTITY, referenceId: 3
+2026-12-08T19:20:29.970+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PERSON, referenceId: 7
+2026-12-08T19:20:29.980+0000 -- INFO -- Class: AuditTrailServiceImpl, Method: saveNewHistory, Info: Created INSERT history record for table: PATIENT_CONTACT, referenceId: 3
+2026-12-08T19:20:30.011+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.011+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.058+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.058+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.074+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.074+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.092+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.092+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.114+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.114+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.137+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.137+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.156+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.156+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.169+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.170+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.183+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.183+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.195+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.195+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.208+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.208+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.220+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.220+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.229+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.229+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.241+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.241+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.250+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.250+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.261+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.261+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.271+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.271+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.279+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.279+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d
+2026-12-08T19:20:30.288+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:running update on an object with a missing version field can result in unintended inserts instead of updates
+2026-12-08T19:20:30.288+0000 -- WARN -- Class: PersonAddressServiceImpl, Method: update, Warning:setting lastUpdated to now for object: PersonAddress with id: org.openelisglobal.address.valueholder.AddressPK@a7d

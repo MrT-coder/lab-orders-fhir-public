@@ -1,0 +1,176 @@
+{
+  "resourceType": "Bundle",
+  "id": "94382336-063e-400b-8b1e-1ed4568b3f56",
+  "meta": {
+    "lastUpdated": "2026-12-08T19:20:52.298+00:00"
+  },
+  "type": "history",
+  "total": 2,
+  "link": [ {
+    "relation": "self",
+    "url": "http://localhost:8090/fhir/Task/35a4d43a-4021-42ee-8cc8-b978175a55e0/_history"
+  } ],
+  "entry": [ {
+    "fullUrl": "http://localhost:8090/fhir/Task/35a4d43a-4021-42ee-8cc8-b978175a55e0",
+    "resource": {
+      "resourceType": "Task",
+      "id": "35a4d43a-4021-42ee-8cc8-b978175a55e0",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-12-08T19:20:30.296+00:00",
+        "source": "#SdjpH12R5BLQV37u"
+      },
+      "identifier": [ {
+        "type": {
+          "coding": [ {
+            "system": "http://openelis-global.org/genIdType",
+            "code": "externalId"
+          } ]
+        },
+        "system": "https://lab-fhir.openelis.org/fhir/",
+        "value": "35a4d43a-4021-42ee-8cc8-b978175a55e0"
+      } ],
+      "basedOn": [ {
+        "reference": "ServiceRequest/8f107e62-c24a-46d1-bd12-62807188a9fb"
+      }, {
+        "reference": "ServiceRequest/d9e18311-5d84-4332-a62a-d4043002be0b"
+      }, {
+        "reference": "ServiceRequest/77cb593f-3977-4c94-8909-94f7e73820d0"
+      }, {
+        "reference": "ServiceRequest/99ca0725-f1d8-4caf-99c5-b8aa9106c4d0"
+      }, {
+        "reference": "ServiceRequest/a466d0cd-d5e6-4998-8c39-1c4c778b6fff"
+      }, {
+        "reference": "ServiceRequest/6297c02b-34ff-411e-9ee9-aa721fb29660"
+      }, {
+        "reference": "ServiceRequest/a8e445de-eb3e-4217-8a94-b3009619c641"
+      }, {
+        "reference": "ServiceRequest/88d02431-6cc6-4f90-8c6d-56527e4a86bd"
+      }, {
+        "reference": "ServiceRequest/84e0cf0a-feff-41bc-90c5-a833d449f8bf"
+      }, {
+        "reference": "ServiceRequest/08309724-7323-4d03-9705-6f3e18055078"
+      }, {
+        "reference": "ServiceRequest/ef3b5529-618f-44ca-8474-9c3c513781d9"
+      }, {
+        "reference": "ServiceRequest/e9d93219-6598-44f0-b922-28d03700bae0"
+      }, {
+        "reference": "ServiceRequest/0981a3c4-79b9-42ae-a55b-4625f6ee6344"
+      }, {
+        "reference": "ServiceRequest/110fad05-5770-43bf-8776-670d8cb13c71"
+      }, {
+        "reference": "ServiceRequest/d2987f40-6475-4b76-a1d1-96d533c6b857"
+      }, {
+        "reference": "ServiceRequest/c8f1cc80-5be4-4cf8-86a2-d20f3c5e1c78"
+      }, {
+        "reference": "ServiceRequest/a3bf6f05-41ef-4234-98b5-d46bff4d95d5"
+      }, {
+        "reference": "ServiceRequest/6f1cc57b-37b2-4b18-b542-7b25128e6d3e"
+      }, {
+        "reference": "ServiceRequest/7db90e42-be13-4661-abe3-591c30c6c377"
+      }, {
+        "reference": "ServiceRequest/47ecb295-689f-4e2e-a426-c135e78ffeb4"
+      } ],
+      "groupIdentifier": {
+        "system": "urn:ietf:rfc:3986",
+        "value": "urn:uuid:21aa6c28-89b2-4932-8639-522ec36501e7"
+      },
+      "status": "accepted",
+      "intent": "order",
+      "for": {
+        "reference": "Patient/8ef126f9-d343-4761-a9ce-afb77449585c"
+      },
+      "authoredOn": "2026-12-08T19:18:46Z",
+      "requester": {
+        "reference": "Practitioner/530d9911-029a-4948-918a-50dc4f7df983"
+      },
+      "owner": {
+        "reference": "Practitioner/5b0c6f3e-8c0e-4b7a-9a43-2f7d9b1c6e01"
+      }
+    },
+    "request": {
+      "method": "PUT",
+      "url": "Task/35a4d43a-4021-42ee-8cc8-b978175a55e0/_history/2"
+    },
+    "response": {
+      "status": "200 OK",
+      "etag": "W/\"2\""
+    }
+  }, {
+    "fullUrl": "http://localhost:8090/fhir/Task/35a4d43a-4021-42ee-8cc8-b978175a55e0",
+    "resource": {
+      "resourceType": "Task",
+      "id": "35a4d43a-4021-42ee-8cc8-b978175a55e0",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-12-08T19:18:53.851+00:00",
+        "source": "#xqOXR2FZPAgNsOHm"
+      },
+      "basedOn": [ {
+        "reference": "ServiceRequest/8f107e62-c24a-46d1-bd12-62807188a9fb"
+      }, {
+        "reference": "ServiceRequest/d9e18311-5d84-4332-a62a-d4043002be0b"
+      }, {
+        "reference": "ServiceRequest/77cb593f-3977-4c94-8909-94f7e73820d0"
+      }, {
+        "reference": "ServiceRequest/99ca0725-f1d8-4caf-99c5-b8aa9106c4d0"
+      }, {
+        "reference": "ServiceRequest/a466d0cd-d5e6-4998-8c39-1c4c778b6fff"
+      }, {
+        "reference": "ServiceRequest/6297c02b-34ff-411e-9ee9-aa721fb29660"
+      }, {
+        "reference": "ServiceRequest/a8e445de-eb3e-4217-8a94-b3009619c641"
+      }, {
+        "reference": "ServiceRequest/88d02431-6cc6-4f90-8c6d-56527e4a86bd"
+      }, {
+        "reference": "ServiceRequest/84e0cf0a-feff-41bc-90c5-a833d449f8bf"
+      }, {
+        "reference": "ServiceRequest/08309724-7323-4d03-9705-6f3e18055078"
+      }, {
+        "reference": "ServiceRequest/ef3b5529-618f-44ca-8474-9c3c513781d9"
+      }, {
+        "reference": "ServiceRequest/e9d93219-6598-44f0-b922-28d03700bae0"
+      }, {
+        "reference": "ServiceRequest/0981a3c4-79b9-42ae-a55b-4625f6ee6344"
+      }, {
+        "reference": "ServiceRequest/110fad05-5770-43bf-8776-670d8cb13c71"
+      }, {
+        "reference": "ServiceRequest/d2987f40-6475-4b76-a1d1-96d533c6b857"
+      }, {
+        "reference": "ServiceRequest/c8f1cc80-5be4-4cf8-86a2-d20f3c5e1c78"
+      }, {
+        "reference": "ServiceRequest/a3bf6f05-41ef-4234-98b5-d46bff4d95d5"
+      }, {
+        "reference": "ServiceRequest/6f1cc57b-37b2-4b18-b542-7b25128e6d3e"
+      }, {
+        "reference": "ServiceRequest/7db90e42-be13-4661-abe3-591c30c6c377"
+      }, {
+        "reference": "ServiceRequest/47ecb295-689f-4e2e-a426-c135e78ffeb4"
+      } ],
+      "groupIdentifier": {
+        "system": "urn:ietf:rfc:3986",
+        "value": "urn:uuid:21aa6c28-89b2-4932-8639-522ec36501e7"
+      },
+      "status": "requested",
+      "intent": "order",
+      "for": {
+        "reference": "Patient/8ef126f9-d343-4761-a9ce-afb77449585c"
+      },
+      "authoredOn": "2026-12-08T19:18:46Z",
+      "requester": {
+        "reference": "Practitioner/530d9911-029a-4948-918a-50dc4f7df983"
+      },
+      "owner": {
+        "reference": "Practitioner/5b0c6f3e-8c0e-4b7a-9a43-2f7d9b1c6e01"
+      }
+    },
+    "request": {
+      "method": "POST",
+      "url": "Task/35a4d43a-4021-42ee-8cc8-b978175a55e0/_history/1"
+    },
+    "response": {
+      "status": "201 Created",
+      "etag": "W/\"1\""
+    }
+  } ]
+}

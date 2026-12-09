@@ -1,0 +1,12 @@
+ id |    name     | loinc  
+----+-------------+--------
+ 15 | Hémoglobine | 718-7
+  3 | Glucose     | 2345-7
+(2 rows)
+
+ test_id | source |  code  |               display_name               |        lastupdated         
+---------+--------+--------+------------------------------------------+----------------------------
+       3 | LOINC  | 2345-7 | Glucose [Mass/volume] in Serum or Plasma | 2026-12-08 15:14:34.192943
+      15 | LOINC  | 718-7  | Hemoglobin [Mass/volume] in Blood        | 2026-12-08 15:18:14.170404
+(2 rows)
+

@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+.codegraph/
+*.p12
+*.pfx
+.env
+var/

@@ -1,0 +1,42 @@
+{
+  "measurement" : "In-process time per stage for a 20-test order (milliseconds)",
+  "tests_per_order" : 20,
+  "runs" : 30,
+  "warmup_runs" : 5,
+  "store" : "HAPI FHIR http://localhost:8091/fhir",
+  "signer" : "local DSS (no network to a signing service)",
+  "java" : "17.0.21.1",
+  "cpus" : 20,
+  "stages_ms" : {
+    "issue_document" : {
+      "median" : 1.7,
+      "p95" : 4.8,
+      "min" : 1.1,
+      "max" : 5.7
+    },
+    "sign_xml_and_pdf" : {
+      "median" : 85.6,
+      "p95" : 113.3,
+      "min" : 63.4,
+      "max" : 125.5
+    },
+    "issue_shl" : {
+      "median" : 27.0,
+      "p95" : 35.8,
+      "min" : 19.2,
+      "max" : 36.5
+    },
+    "receive_and_store" : {
+      "median" : 172.7,
+      "p95" : 290.9,
+      "min" : 143.1,
+      "max" : 299.3
+    },
+    "total" : {
+      "median" : 281.7,
+      "p95" : 429.6,
+      "min" : 228.4,
+      "max" : 466.3
+    }
+  }
+}

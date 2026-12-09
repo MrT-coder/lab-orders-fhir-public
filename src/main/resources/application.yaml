@@ -1,0 +1,76 @@
+spring:
+  datasource:
+    # Local Postgres from docker-compose.yml; override with the standard Spring env vars in any other environment.
+    url: ${LABORDERS_DB_URL:jdbc:postgresql://localhost:5432/laborders}
+    username: ${LABORDERS_DB_USER:laborders}
+    password: ${LABORDERS_DB_PASSWORD:laborders}
+laborders:
+  api:
+    # Origins of the browser apps allowed to call /api/** (comma separated).
+    cors-origins: ${LABORDERS_CORS_ORIGINS:http://localhost:3000}
+    # How long a login token stays valid.
+    session-ttl: 12h
+    # Where the doctor signs a pending order (the SPA's signing page); {id} is the order id. Returned as signingUrl.
+    signing-url-template: ${LABORDERS_SIGNING_URL_TEMPLATE:http://localhost:3000/orders/{id}/sign}
+  catalog:
+    # Code system of the clinic's test codes (the seeded menu in catalog_tests uses this one).
+    local-system: urn:example:clinic-tests
+  signing:
+    # local: demo signer inside this service (self-signed or any PKCS#12 the doctor enrolled; not a qualified signature).
+    # firmasegura: the FirmaSegura signing API; needs base-url (no default, set LABORDERS_FIRMASEGURA_BASE_URL).
+    provider: ${LABORDERS_SIGNING_PROVIDER:local}
+    firmasegura:
+      base-url: ${LABORDERS_FIRMASEGURA_BASE_URL:}
+  firmasegura:
+    transactional:
+      # Transactional signature (D14): the doctor proves identity at the provider's site, no certificate of their own.
+      # Off (the route answers 501) unless base-url AND token are set. Both come from the environment, no defaults.
+      base-url: ${LABORDERS_FIRMASEGURA_TRANSACTIONAL_URL:}
+      # Only if the result service lives on another base than base-url.
+      manager-base-url: ${LABORDERS_FIRMASEGURA_TRANSACTIONAL_MANAGER_URL:}
+      # Bearer token of the integration, provided externally by FirmaSegura. A secret: never commit or log it.
+      token: ${LABORDERS_FIRMASEGURA_TOKEN:}
+      # How long the doctor has to validate their identity at the link, and how long past that an unanswered request
+      # keeps the order from starting a new one.
+      link-lifetime: 15m
+      release-margin: 2m
+  openmrs:
+    # Import of a doctor's own OpenMRS lab orders (S5). Off unless base-url is set; never needed to start.
+    # base-url is the OpenMRS web root, e.g. https://emr.example.org/openmrs (no trailing slash needed).
+    base-url: ${LABORDERS_OPENMRS_BASE_URL:}
+    # The server's OpenMRS service account (read access to providers, orders, patients). Set both by environment.
+    username: ${LABORDERS_OPENMRS_USERNAME:}
+    password: ${LABORDERS_OPENMRS_PASSWORD:}
+    # The Provider attribute type that holds the doctor id of this service: its uuid or its exact name.
+    provider-attribute-type: ${LABORDERS_OPENMRS_PROVIDER_ATTRIBUTE_TYPE:Lab orders doctor id}
+  vault:
+    # The pepper (base64, >= 32 bytes) has NO default and must come from LABORDERS_VAULT_PEPPER: openssl rand -base64 32
+    # Consecutive wrong passphrases before a doctor's vault locks, and for how long.
+    max-failures: 5
+    lock-duration: 15m
+  shl:
+    # Directory for encrypted SHL files (<id>.jwe) and access.log.
+    store-dir: ./var/shl
+    # Public URL the files are served under; links are <base-url>/<43-char id> and must stay <= 128 chars.
+    base-url: http://localhost:8080/shl
+    # exp written in each link: a staleness hint only, not enforced (D7).
+    exp-hint: 30d
+    access-log:
+      # access.log rotates past this size; at most keep rotated files are kept (oldest dropped).
+      max-size: 10MB
+      keep: 5
+springdoc:
+  # The OpenAPI document of the public API (/v3/api-docs) and Swagger UI (/swagger-ui/index.html).
+  paths-to-match: /api/**
+  api-docs:
+    path: /v3/api-docs
+---
+spring:
+  config:
+    activate:
+      on-profile: receiver
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

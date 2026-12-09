@@ -1,0 +1,38 @@
+2026-12-08T17:48:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:48:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:48:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:48:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:50:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:50:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:50:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:50:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:52:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:52:22.462+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:52:22.462+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:52:22.463+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:54:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:54:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:54:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:54:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:56:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:56:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:56:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:56:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:58:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:58:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T17:58:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T17:58:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:00:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:00:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:00:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:00:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:02:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:02:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:02:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:02:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:04:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task import workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:04:22.459+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:04:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: could not process Task accepted workflow using remote address: http://lab-fhir:8080/fhir/
+2026-12-08T18:04:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T18:06:17.610+0000 -- INFO -- Class: FhirFacilityOrganizationServiceImpl, Method: syncToRemoteFhirServers, Info: Successfully synced facility Organization to remote FHIR server: https://lab-fhir.openelis.org/fhir/
+2026-12-08T18:06:27.922+0000 -- WARN -- Class: FhirApiWorkFlowServiceImpl, Method: getTaskLoctionFromServer, Warning:remoteTask doesn&#39;t reference a Location

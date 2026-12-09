@@ -1,0 +1,400 @@
+\documentclass[11pt,a4paper]{article}
+
+% Language: english first (config.md); Spanish version goes in main-es.tex later.
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{hyperref}
+
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{../refs.bib}
+
+% DRAFT (2026-11-26). Intro, Background, Related work and Design are prose; later
+% sections are still intent comments mapping claims (C#, ../claims.md) and
+% decisions (D#, ../design-decisions.md). Cite only keys backed by verified claims.
+
+% TODO title: working title, refine after Results exist.
+\title{Signed, Patient-Carried Laboratory Orders with HL7 FHIR and LOINC:\\
+A Proof of Concept for Private Practice in Ecuador}
+\author{<Author>}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% 150-200 words, written last.
+% Problem (paper orders re-typed by labs) -> gap (no order exchange evidence
+% in Ecuador) -> what we built (FHIR order + LOINC + XAdES/PAdES + SMART Health
+% Link, OpenMRS to OpenELIS) -> evaluation on synthetic data -> main result ->
+% main limits (no real labs, trial-use specs, signature legal status open).
+<Abstract>
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+% Claims: C1, C2, C3 (secondary, attributed), C4, C5, C7. P1 framing is ours.
+
+When a doctor without an electronic ordering system requests laboratory tests,
+the order usually leaves the consultation on paper. The patient carries it to a
+laboratory, and the laboratory re-types each test into its own information
+system. An order with twenty tests means twenty manual entries, each one a
+chance for a transcription error, and the patient's freedom to choose a
+laboratory depends on a sheet of paper that any laboratory can read but no
+system can import. This paper studies that gap for private practice in Ecuador.
+The framing is ours: we found no published measurement of transcription effort
+or error rates for this setting, and we do not claim one.
+
+Evidence about how laboratory orders actually move in Ecuador is scarce. In a
+public hospital studied in 2019, the doctor filled in a request form with the
+patient's data, the priority and the tests, and gave the patient verbal
+instructions, sometimes written on paper~\autocite{villegas2019hl7fhir}. The
+same study reports that Ministerial Agreement 00001190 of 2012 approved the
+use of HL7 standards and ordered their implementation across the national
+health system~\autocite{villegas2019hl7fhir}.
+% C3: secondary; replace with the primary Registro Oficial text when read.
+Public open data from the Ministry of Public Health does not show what is
+ordered: the 2020 dataset counts laboratory exams in a single field per
+province, canton and service, with no breakdown by test and no code
+system~\autocite{msp2022labexams}.
+
+The closest prior work in Ecuador built a laboratory system on HL7 FHIR for a
+public hospital, but it exchanges results, not orders, and its exchange between
+two facilities used a simulated second facility running the same
+application~\autocite{villegas2019hl7fhir,villegas2019article}. We found no
+public evidence of a digital exchange of laboratory orders between independent
+clinics and laboratories in the country. Absence of evidence is not evidence
+of absence, and we state this as a limit of our search.
+
+We ask three questions. RQ1: how are laboratory orders exchanged between
+private practice and laboratories in Ecuador, and which standards and
+regulations apply? RQ2: can a FHIR order coded with LOINC be imported by a
+laboratory with its own catalog at low mapping effort? RQ3: which trust and
+privacy model is defensible for an order that the patient carries?
+
+Our contributions are: (1) an order model on HL7 FHIR R4 with LOINC test
+codes; (2) a signature and transport design for an order that the patient
+carries to a laboratory of their choice; (3) a working proof of concept
+between two unmodified open-source systems, OpenMRS on the clinic side and
+OpenELIS Global on the laboratory side; (4) an evaluation on synthetic data;
+and (5) an open artifact that runs locally with Docker Compose.
+% TODO cite OpenMRS / OpenELIS once their sources are carded.
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Ordering laboratory tests in FHIR}
+% Claims: C9, C10, C11, C12, C13.
+
+In FHIR, a laboratory order is a \texttt{ServiceRequest}. The resource requests
+a single procedure; a workflow that needs several procedures at once uses
+several instances~\autocite{hl7r4servicerequest}. An order with twenty tests
+is therefore twenty \texttt{ServiceRequest} resources. FHIR groups them with
+\texttt{requisition}, an identifier shared by all requests authorized more or
+less simultaneously by a single author~\autocite{hl7r4servicerequest}.
+
+The test itself goes in \texttt{ServiceRequest.code}. In FHIR R4 this element
+has only an example binding to SNOMED CT procedure codes, while its description
+states that LOINC is preferred for laboratory~\autocite{hl7r4servicerequest}.
+Regional specifications keep this flexibility. The HL7 Europe Laboratory
+implementation guide (v2.1.0, trial use) defines a laboratory-order profile
+whose code binding is only \emph{preferred}: instances are encouraged, not
+required, to use the listed codes~\autocite{hl7eu2lab}. The Belgian referral
+prescription model leaves the requested service as a \texttt{CodeableConcept}
+with no binding~\autocite{behdrp}. No specification we read forces a single
+code system for the tests in an order.
+
+\subsection{LOINC and catalog mapping}
+% Claims: C14, C15.
+% TODO cite a primary LOINC source for the definition sentence.
+
+LOINC gives universal names and codes for what a laboratory measures. Each
+laboratory, however, has its own local catalog, and mapping local codes to
+LOINC is error-prone even in large institutions. In a one-tenth sample of 884
+mappings from three institutions, 4 tests were mapped to unrelated LOINC codes
+and 36 had at least one error in the six LOINC axes~\autocite{lin2010loinc}.
+More recently, across seven Korean university hospitals, 792 of 962 LOINC codes
+(82.3\%) linked to 162 frequent tests were consistent with an expert reference,
+and only two institutions had standard operating procedures for
+mapping~\autocite{park2025loinc}. A wrong mapping turns into a wrong test, and
+nothing in the order format can detect it. Mapping needs expert review.
+
+\subsection{Digital signatures for FHIR content}
+% Claims: C16, C17, C18.
+
+FHIR R5 describes digital signatures as trial use, at maturity level
+1~\autocite{hl7r5signatures}. It recommends W3C XML or JSON signatures, with a
+\texttt{Provenance} resource carrying a detached signature. For long-term
+signatures, XML signatures should conform to XAdES-X-L and JSON signatures to
+JAdES; both add a signing timestamp, the signing certificate and revocation
+information~\autocite{hl7r5signatures}.
+
+The HL7 Canonical Resource Management Infrastructure (CRMI) guide gives more
+detail. Both JWS and XML signatures must be detached, and the signed content is
+canonicalized following RFC 8785~\autocite{hl7crmisign,rfc8785}. CRMI defines
+variants that exclude parts of a resource: \texttt{\#static} drops narrative
+and metadata and is recommended for knowledge artifacts, and
+\texttt{\#document} is suggested for document Bundles that may be copied across
+servers. A Bundle signature goes in \texttt{Provenance.signature}, with the
+Provenance embedded as an entry of the Bundle~\autocite{hl7crmisign}. A
+detached signature assumes that the verifier can rebuild the exact signed
+payload~\autocite{rfc7515}, which is why canonicalization matters when a
+resource travels between servers.
+
+\subsection{Regulatory context in Ecuador}
+% Claims: C19, C20, C21, C22.
+
+Ecuadorian law gives an electronic signature the same validity and legal
+effects as a handwritten one~\autocite{ley67}. That equivalence depends on
+requirements, among them that the data used to create the signature be under
+the signer's exclusive control at the time of signing~\autocite{ley67}. This
+requirement matters for any design in which a remote service creates the
+signature.
+
+The personal data protection law treats health data as a special category of
+personal data~\autocite{lopdp2021}. It allows processing sensitive data for
+scientific research when the processing is proportionate and protected by
+specific safeguards, and it adds a rule for health data: research on health
+data held by institutions of the national health system requires the data to
+be anonymized, or the processing to be authorized by the data protection
+authority after a report from the national health
+authority~\autocite{lopdp2021}. Health data is also subject to a duty of
+confidentiality and to appropriate technical and organizational measures,
+including anonymization or pseudonymization whenever
+possible~\autocite{lopdp2021}. We use synthetic data only, so this study
+processes no personal data; a deployment with real patients would fall under
+these rules.
+
+\section{Related work}
+\label{sec:related}
+% Claims: C5, C6, C7, C8, C12, C13.
+
+Villegas built a laboratory information system on HL7 FHIR for a public
+hospital in Ecuador~\autocite{villegas2019hl7fhir}. The work lists
+\texttt{ProcedureRequest}, the predecessor of \texttt{ServiceRequest}, among the
+resources of a clinical laboratory, but only \texttt{Observation} resources,
+the results, are exchanged with other systems~\autocite{villegas2019article}.
+The thesis claims semantic interoperability on the grounds that both
+facilities use LOINC; the second facility, however, was the same application
+deployed on another server to simulate a health centre that did not yet have
+the infrastructure~\autocite{villegas2019hl7fhir}. Its 69\% compliance figure
+(20 of 29 FHIR requirements) comes from a self-assessed
+checklist~\autocite{villegas2019article}. Electronic signatures were analysed
+but not adopted, because laboratory staff lacked the signing device issued by
+the Central Bank and the tooling did not work well on the Linux workstations in
+use~\autocite{villegas2019hl7fhir}. These are reasonable choices for a single
+public hospital; they leave open the case we study, where the order crosses
+from one organization to another that it does not know.
+% TODO other Ecuadorian work (UTPL MEDLAB, Reliv) only with a verified source.
+
+Outside Ecuador, the HL7 Europe Laboratory guide~\autocite{hl7eu2lab} and the
+Belgian referral prescription~\autocite{behdrp} model laboratory orders, but
+both leave the choice of test codes open, as described in
+Section~\ref{sec:background}. Our work differs in three points: it models the
+order rather than the result, it targets two organizations that share only
+FHIR and LOINC, and it adds a signature so that the receiving laboratory can
+check who issued the order and that it was not changed.
+
+\section{Design}
+\label{sec:design}
+% Decisions D1-D12 (../design-decisions.md). Sentences marked "our design"
+% have no source and are argued here or listed as limitations.
+
+Each design decision below rests on the claims in Section~\ref{sec:background}
+where a source exists. Where no source exists, we say so and argue the choice;
+those choices are also listed in Section~\ref{sec:limitations}.
+
+\subsection{Scenario and architecture}
+% D9, D11. TODO cite OpenMRS and OpenELIS sources once carded (D9 wiki pages unverified).
+
+We use a hypothetical but concrete case: a doctor in a small private clinic
+orders twenty tests for a patient, and the patient takes the order to a
+private laboratory in another city. Three parties are involved. System~A is
+the clinic's record system, where the order is created; in our proof of
+concept this is OpenMRS. Our service turns that order into a signed,
+portable order and gives the patient a QR code. System~B is the laboratory
+information system; in our proof of concept this is OpenELIS Global. A and B
+do not know each other and share nothing except FHIR and LOINC. This is the
+property that the paper order already has, and the one we want to keep: any
+laboratory can read it, without prior agreements between clinic and
+laboratory.
+% TODO figure: architecture diagram (A -> service -> QR/patient -> receiver -> lab FHIR store -> B).
+
+\subsection{Order model}
+% D1, D2, D8. Claims C9, C10, C23, C24.
+
+We target FHIR R4 (4.0.1). The signature guidance we build on, the CRMI
+guide, is itself based on R4~\autocite{hl7crmisign}, and so is the European
+laboratory profile~\autocite{hl7eu2lab}.
+
+Because a \texttt{ServiceRequest} requests a single procedure, an order with
+twenty tests becomes twenty \texttt{ServiceRequest} resources sharing one
+\texttt{requisition} identifier~\autocite{hl7r4servicerequest}. We package
+them as a FHIR document: a Bundle of type \texttt{document} whose first entry
+is a \texttt{Composition}, with an identifier and a
+timestamp~\autocite{hl7r4bundle}. The Composition plays the role of the order
+sheet: it names the author, the patient and the date, and lists the tests in
+one section. FHIR defines a document as an immutable set of resources attested
+by a person or an organization, which may carry Provenance and a
+signature~\autocite{hl7r4documents}. A laboratory order has exactly that
+life cycle: the doctor issues it once, attests it, and nobody edits it
+afterwards. FHIR does not prescribe a document Bundle for laboratory orders;
+this choice is ours.
+
+We model orders only. Results are out of scope, because prior work in Ecuador
+already exchanges them~\autocite{villegas2019article} and returning them is
+system B's job. SNOMED CT is also out of scope: the test is identified with
+LOINC alone.
+
+\subsection{Terminology}
+% D3. Claims C11, C12, C14, C15.
+
+Each \texttt{ServiceRequest.code} carries a LOINC code. This follows the R4
+guidance that LOINC is preferred for laboratory~\autocite{hl7r4servicerequest}
+and the European profile, which also leaves the binding as
+preferred~\autocite{hl7eu2lab}. A preferred binding means that a sender may
+add local codes next to LOINC, which helps a laboratory that has not mapped
+its catalog yet.
+
+The harder problem is mapping. Published audits of local-to-LOINC mappings
+found 4 unrelated codes and 36 codes with axis errors in a sample of
+884~\autocite{lin2010loinc}, and 17.7\% of codes (170 of 962) inconsistent
+with an expert reference~\autocite{park2025loinc}. We therefore put a review step
+in the flow: the clinic side proposes a LOINC code for each local test, and a
+person confirms it before the order can be issued. On the laboratory side,
+each laboratory maps its own catalog to LOINC once, and that mapping is reused
+for every incoming order. This workflow is our design; the sources only show
+that unreviewed mappings are unreliable.
+
+\subsection{Signature and integrity}
+% D4, D5, D6. Claims C16, C17, C18, C19, C20.
+
+The order is signed in its XML representation with XAdES, and that signed XML
+is the source of truth. FHIR R5 recommends W3C XML or JSON signatures, so an
+XML signature is within the guidance~\autocite{hl7r5signatures}. We chose XML
+for a practical reason: the signing service available to us signs XML
+(XAdES) and PDF (PAdES), but not JSON. Because the signature covers the XML
+bytes, the verifier does not need to rebuild a JSON canonical form, which is
+the fragile step in detached JSON signatures~\autocite{rfc7515,hl7crmisign}.
+
+From the same XML we render a human-readable PDF. The PDF prints the hash of
+the signed XML in its stamp and is signed with PAdES. A laboratory without any
+FHIR capability can still read and verify the PDF, and a laboratory with FHIR
+capability checks that the hash in the PDF matches the XML before importing.
+Binding the two artifacts by hash is our design; its purpose is that the paper
+view and the machine view of the order cannot diverge without detection.
+
+Signing goes through an external service behind a port
+(\texttt{SigningPort}), so that the provider can be replaced; a mock
+implementation with test certificates is used for development and continuous
+integration. The service is stateless: each request carries the signing
+material, and the provider states that it stores nothing. This conflicts with
+the legal requirement that signature creation data remain under the signer's
+exclusive control~\autocite{ley67}, because the material is in a third party's
+memory while the signature is created. We do not resolve this conflict: we
+state it as a limitation, and we make no claim that our signature has the
+legal effects of a handwritten one~\autocite{ley67}. In this paper the
+signature is a technical mechanism for integrity and authenticity. Our
+signature also lacks a timestamp, so it does not meet the XAdES-X-L
+recommendation for long-term signatures~\autocite{hl7r5signatures}.
+
+\subsection{Transport and access}
+% D7, D11, D12. Claims C21, C22, C25, C26, C27.
+
+The patient carries the order as a SMART Health Link (SHL) printed as a QR
+code. An SHL encodes a manifest URL with at least 256 bits of entropy and a
+43-character decryption key; the files behind the URL are encrypted with JWE
+(\texttt{dir}, \texttt{A256GCM})~\autocite{shlspec}. The key travels only in
+the QR, so the server that stores the file cannot read it, and the laboratory
+needs no prior configuration to open it.
+
+SHL limits the content of its files to three types, among them
+\texttt{application/fhir+json}, and states that this format is not inherently
+tamper-proof; signatures are left undefined~\autocite{shlspec}. Our signed XML
+therefore cannot be an SHL file by itself. We use two layers. The SHL file is
+a JSON Bundle of type \texttt{collection} holding the Patient and a
+\texttt{DocumentReference} whose attachments embed the signed XML order and
+the signed PDF. This follows the Kill the Clipboard profile, a draft that
+already wraps patient documents as PDFs inside a \texttt{collection}
+Bundle~\autocite{ktc2026}. The receiver trusts only the inner signed XML; the
+outer JSON is an envelope and is never used for content.
+
+Our setting differs from Kill the Clipboard in who issues the content. In that
+profile the patient's application generates the data; in ours the issuer is
+the clinic's system, and the signature identifies the clinic, not the patient.
+Access works like the paper order: whoever holds the QR can open it. We keep
+an access log, use a long random URL, and process synthetic data only, which
+keeps this study outside the data protection rules for research on health
+data~\autocite{lopdp2021}. The bearer model is our design choice and a
+limitation. Kill the Clipboard requires an expiry that should be short-lived
+for sensitive data~\autocite{ktc2026}, which conflicts with a patient who may
+visit the laboratory days later; in SHL itself the expiry is only a
+hint~\autocite{shlspec}, so the expiry policy is ours to define and remains
+open.
+
+\subsection{Delivery to the laboratory}
+% D10, D11. Evidence: OpenELIS source code read and run (2026-11-11). TODO cite OpenELIS repository.
+
+At the laboratory, a small receiver scans the QR, downloads and decrypts the
+file, verifies the XAdES signature and the PDF hash, and only then writes the
+order into the laboratory's own FHIR server as a \texttt{Task} with its
+\texttt{ServiceRequest}s and \texttt{Patient}. The laboratory information
+system reads the order from there.
+
+We checked this path against OpenELIS Global by reading its source code and
+running it unmodified (development version, November 2026, synthetic data).
+OpenELIS polls a configured FHIR server for \texttt{Task} resources with
+status \texttt{requested} addressed to it, reads the referenced
+\texttt{ServiceRequest}s and \texttt{Patient}, stores the order, and marks the
+\texttt{Task} as accepted. It matches a test only by its LOINC coding and
+rejects an order whose test it cannot match. It also requires every resource
+id to be a UUID. Only one configuration value had to change: the address of
+the FHIR server. OpenELIS does not verify signatures, so verification happens
+in the receiver, and the laboratory trusts its own receiver rather than the
+clinic's signature directly. The receiver is the minimum adoption cost we ask
+of a laboratory.
+
+\section{Implementation}
+\label{sec:implementation}
+% Stack: Spring Boot + HAPI FHIR, Docker Compose, signer mock for CI.
+% Build plan steps 1-5 (design-decisions.md, D11). Repository link.
+% TODO: fill after implementation.
+
+\section{Evaluation}
+\label{sec:evaluation}
+% Synthetic data only. Planned measures (design-decisions.md, open decisions):
+% (1) FHIR conformance of the Bundle (validator);
+% (2) LOINC mapping coverage on a synthetic catalog;
+% (3) end-to-end time for an order with 20 tests;
+% (4) tamper test: alter a test in the XML or the PDF, measure detection;
+% (5) import vs transcription (simulated, state it).
+% TODO: fill after evaluation runs.
+
+\section{Discussion}
+\label{sec:discussion}
+% Answer RQ1-RQ3 one by one.
+% Why the issuer is the clinic, not the patient (contrast with SHL's position
+% that content signatures are weak when the patient generates data).
+% Adoption is two-sided: labs must accept importing.
+
+\section{Limitations and threats to validity}
+\label{sec:limitations}
+% No real doctors or labs; import effort is simulated.
+% Trial-use specifications (C16, C17); no timestamp, so not XAdES-X-L (C17).
+% External signer vs exclusive control (C20); no revocation check.
+% Wrong LOINC mapping cannot be detected automatically (C14, C15).
+% Bearer link; OpenELIS does not verify signatures (trust moves to our receiver).
+% Whether lab orders must be signed in Ecuador is unknown.
+% Real data would fall under LOPDP art. 32 (C21).
+
+\section{Conclusion and future work}
+\label{sec:conclusion}
+% Short answer to the RQs; future: real-lab pilot, issuer trust registry,
+% timestamps (XAdES-X-L), consent flow, Spanish version.
+
+\section*{Data and code availability}
+% Repository URL, license, Zenodo DOI if released.
+
+\printbibliography
+\end{document}

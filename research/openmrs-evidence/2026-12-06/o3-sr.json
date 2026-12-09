@@ -1,0 +1,232 @@
+{
+ "resourceType": "Bundle",
+ "id": "2640fa53-147c-4865-8c5b-625f9196a149",
+ "meta": {
+  "lastUpdated": "2026-12-06T19:03:23.069-05:00"
+ },
+ "type": "searchset",
+ "total": 3,
+ "link": [
+  {
+   "relation": "self",
+   "url": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest?_count=100&_lastUpdated=ge2026-12-06T18%3A58%3A00-05%3A00&patient=aed8fd3f-9efc-4884-a823-606209f58093"
+  }
+ ],
+ "entry": [
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/78de442d-c274-4c16-837c-1665b99ca707",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "78de442d-c274-4c16-837c-1665b99ca707",
+    "meta": {
+     "versionId": "1796601795000",
+     "lastUpdated": "2026-12-06T19:03:15.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>78de442d-c274-4c16-837c-1665b99ca707</td></tr><tr><td>Identifier:</td><td><div>ORD-336</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Albumin, human</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9\">Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9</a></td></tr><tr><td>Occurrence:</td><td>2026-12-06 19:03:15.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db\">Super User</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-336"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "70445AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Albumin, human"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "70445"
+      },
+      {
+       "system": "http://snomed.info/sct/",
+       "code": "431073009"
+      }
+     ],
+     "text": "Albumin, human"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2026-12-06T19:03:15-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "admin"
+     },
+     "display": "Super User"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/f287eea2-1491-4108-bcf3-f832212d3286",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "f287eea2-1491-4108-bcf3-f832212d3286",
+    "meta": {
+     "versionId": "1796601795000",
+     "lastUpdated": "2026-12-06T19:03:15.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>f287eea2-1491-4108-bcf3-f832212d3286</td></tr><tr><td>Identifier:</td><td><div>ORD-337</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Acid phosphatase blood test in blood (units/L)</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9\">Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9</a></td></tr><tr><td>Occurrence:</td><td>2026-12-06 19:03:15.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db\">Super User</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-337"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "163443AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Acid phosphatase blood test in blood (units/L)"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "1711-1"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "163443"
+      },
+      {
+       "system": "http://snomed.info/sct/",
+       "code": "271233002"
+      }
+     ],
+     "text": "Acid phosphatase blood test in blood (units/L)"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2026-12-06T19:03:15-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "admin"
+     },
+     "display": "Super User"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/53f54d89-53b5-4fc1-87bd-c7173d8a6611",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "53f54d89-53b5-4fc1-87bd-c7173d8a6611",
+    "meta": {
+     "versionId": "1796601795000",
+     "lastUpdated": "2026-12-06T19:03:15.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>53f54d89-53b5-4fc1-87bd-c7173d8a6611</td></tr><tr><td>Identifier:</td><td><div>ORD-338</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Antibiotic susceptibility test</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9\">Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9</a></td></tr><tr><td>Occurrence:</td><td>2026-12-06 19:03:15.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db\">Super User</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-338"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "166550AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Antibiotic susceptibility test"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "50546-1"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "166550"
+      },
+      {
+       "system": "http://snomed.info/sct/",
+       "code": "14788002"
+      }
+     ],
+     "text": "Antibiotic susceptibility test"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/e6875b0e-fd05-47c0-a0bc-45594e0fc9f9",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2026-12-06T19:03:15-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/4e6ed978-944b-41b3-9c45-a2099dcbf4db",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "admin"
+     },
+     "display": "Super User"
+    }
+   }
+  }
+ ]
+}

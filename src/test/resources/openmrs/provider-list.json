@@ -1,0 +1,103 @@
+{
+    "results": [
+        {
+            "uuid": "f9badd80-ab76-11e2-9e96-0800200c9a66",
+            "identifier": "UNKNOWN",
+            "retired": false,
+            "person": {
+                "display": "Unknown Provider",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [],
+            "resourceVersion": "2.8"
+        },
+        {
+            "uuid": "99c41752-d2cb-4f7a-80de-6c305629d0fe",
+            "identifier": "admin",
+            "retired": false,
+            "person": {
+                "display": "Super User",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [
+                {
+                    "attributeType": {
+                        "uuid": "1d8862e0-5a0b-4f11-a55a-3e8722c1a8d6",
+                        "name": "Lab orders doctor id",
+                        "resourceVersion": "1.9"
+                    },
+                    "value": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+                    "voided": false,
+                    "resourceVersion": "1.9"
+                }
+            ],
+            "resourceVersion": "2.8"
+        },
+        {
+            "uuid": "705f5791-07a7-44b8-932f-a81f3526fc98",
+            "identifier": "doctor",
+            "retired": false,
+            "person": {
+                "display": "Jake Doctor",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [
+                {
+                    "attributeType": {
+                        "uuid": "1d8862e0-5a0b-4f11-a55a-3e8722c1a8d6",
+                        "name": "Lab orders doctor id",
+                        "resourceVersion": "1.9"
+                    },
+                    "value": "bbbbbbbb-0000-4000-8000-000000000002",
+                    "voided": false,
+                    "resourceVersion": "1.9"
+                }
+            ],
+            "resourceVersion": "2.8"
+        },
+        {
+            "uuid": "1fee2f21-82f3-4aab-8d87-f1cf19034649",
+            "identifier": "nurse",
+            "retired": false,
+            "person": {
+                "display": "Jane Nurse",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [
+                {
+                    "attributeType": {
+                        "uuid": "1d8862e0-5a0b-4f11-a55a-3e8722c1a8d6",
+                        "name": "Lab orders doctor id",
+                        "resourceVersion": "1.9"
+                    },
+                    "value": "aaaaaaaa-0000-4000-8000-000000000001",
+                    "voided": false,
+                    "resourceVersion": "1.9"
+                }
+            ],
+            "resourceVersion": "2.8"
+        },
+        {
+            "uuid": "fc56c535-aa16-46dd-b16e-ac2641850b6b",
+            "identifier": "clerk",
+            "retired": false,
+            "person": {
+                "display": "John Clerk",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [],
+            "resourceVersion": "2.8"
+        },
+        {
+            "uuid": "92416875-5fe2-4d3b-8531-e2c8c846a69d",
+            "identifier": "technician",
+            "retired": false,
+            "person": {
+                "display": "June Technician",
+                "resourceVersion": "1.11"
+            },
+            "attributes": [],
+            "resourceVersion": "2.8"
+        }
+    ]
+}

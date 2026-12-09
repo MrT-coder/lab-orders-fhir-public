@@ -1,0 +1,8 @@
+2026-12-08T22:41:43.617-05:00 transactional request registered: order=294990f3-c9a2-490a-abcd-d417cbc82422
+2026-12-08T22:42:16.968-05:00 order signing timings: order=294990f3-c9a2-490a-abcd-d417cbc82422 route=transactional signMs=1664.2 verifyMs=467.9 shlMs=159.5 totalMs=2297.0
+2026-12-08T22:43:33.235-05:00 transactional request registered: order=cabc3592-2a62-4928-840c-a2ab90290bc2
+2026-12-08T22:44:05.501-05:00 order signing timings: order=cabc3592-2a62-4928-840c-a2ab90290bc2 route=transactional signMs=949.9 verifyMs=51.0 shlMs=30.3 totalMs=1036.7
+2026-12-08T22:44:40.534-05:00 transactional request registered: order=953d9c8d-8021-4893-a7e5-79674d53f28c
+2026-12-08T22:45:11.075-05:00 transactional request failed: order=953d9c8d-8021-4893-a7e5-79674d53f28c reason=identity-validation-failed providerCode=FACE_VALIDATION_FAILED
+2026-12-08T22:45:25.517-05:00 transactional request registered: order=953d9c8d-8021-4893-a7e5-79674d53f28c
+2026-12-08T22:45:57.922-05:00 order signing timings: order=953d9c8d-8021-4893-a7e5-79674d53f28c route=transactional signMs=891.6 verifyMs=43.3 shlMs=28.3 totalMs=968.0

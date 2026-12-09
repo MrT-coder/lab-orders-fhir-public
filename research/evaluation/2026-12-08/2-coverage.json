@@ -1,0 +1,22 @@
+{
+  "measurement" : "LOINC mapping coverage: synthetic clinic catalog and the OpenELIS catalog it is sent to",
+  "openelis_export" : "research/evaluation/2026-12-08/openelis-active-tests.csv",
+  "clinic" : {
+    "tests" : 30,
+    "reviewed" : 27,
+    "proposed" : 2,
+    "unmapped" : 1,
+    "orderable_share" : 0.9,
+    "resolver_on_whole_catalog" : "Order cannot be issued. No LOINC mapping: urn:example:clinic-tests|COPRO. Mapping not reviewed: urn:example:clinic-tests|EMO, urn:example:clinic-tests|VSG."
+  },
+  "lab" : {
+    "openelis_active_tests" : 164,
+    "openelis_tests_with_loinc" : 23,
+    "openelis_distinct_loinc" : 12,
+    "clinic_reviewed_tests_by_lab_outcome" : {
+      "imported" : [ "GLU", "HGB", "LYMP", "LYMA", "MONP", "MONA" ],
+      "rejected (no test with this LOINC)" : [ "HCT", "WBC", "PLT", "RBC", "CREA", "BUN", "URIC", "CHOL", "TRIG", "HDL", "LDL", "HBA1C", "TSH", "FT4", "ALT", "AST", "ALP", "TBIL", "NA", "K", "PSA" ]
+    },
+    "clinic_reviewed_importable_share" : 0.2222222222222222
+  }
+}

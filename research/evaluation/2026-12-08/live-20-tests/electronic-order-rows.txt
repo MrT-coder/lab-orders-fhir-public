@@ -1,0 +1,24 @@
+ id |                  external_id                  | status_id |    status     |     order_timestamp     
+----+-----------------------------------------------+-----------+---------------+-------------------------
+ 22 | urn:uuid:491e291e-fa5f-4f7c-b87e-5879a58c5fc3 |        21 | Entered       | 2026-12-08 19:20:29.947
+ 23 | urn:uuid:1f739280-4f65-4cea-aedc-bbd6b64bf211 |        21 | Entered       | 2026-12-08 19:20:30.006
+ 24 | urn:uuid:6dffb0ab-30a6-45b8-867f-d71276e30c97 |        24 | NonConforming | 2026-12-08 19:20:30.054
+ 25 | urn:uuid:565fb59f-946f-4b82-8a84-d83bd44c4d87 |        24 | NonConforming | 2026-12-08 19:20:30.071
+ 26 | urn:uuid:18173cfd-ff60-4cbb-97d6-8dfd36eefb01 |        24 | NonConforming | 2026-12-08 19:20:30.089
+ 27 | urn:uuid:25eded2f-fec6-4f90-99aa-fe58a29be38f |        24 | NonConforming | 2026-12-08 19:20:30.105
+ 28 | urn:uuid:fc0a1037-f34f-454b-96d2-26dc59438cac |        21 | Entered       | 2026-12-08 19:20:30.135
+ 29 | urn:uuid:c89a82c9-e148-4347-a668-340bbef430ed |        21 | Entered       | 2026-12-08 19:20:30.155
+ 30 | urn:uuid:8143fe92-e09b-4133-b704-133817316bb1 |        21 | Entered       | 2026-12-08 19:20:30.167
+ 31 | urn:uuid:a4d7ed1f-193c-43fa-ba80-1d729405e317 |        21 | Entered       | 2026-12-08 19:20:30.182
+ 32 | urn:uuid:c69fdd72-4aa3-4d5b-af0d-bbef6c41e2ab |        24 | NonConforming | 2026-12-08 19:20:30.193
+ 33 | urn:uuid:27cfeb43-7f91-4a27-bda6-21558e5c6740 |        24 | NonConforming | 2026-12-08 19:20:30.207
+ 34 | urn:uuid:31908cbc-350e-4cfe-b3b4-209c95ac2c00 |        24 | NonConforming | 2026-12-08 19:20:30.219
+ 35 | urn:uuid:2b52610d-4dc0-4d95-9791-0419542f532b |        24 | NonConforming | 2026-12-08 19:20:30.228
+ 36 | urn:uuid:24654602-70f8-4a52-a2ae-d4c316229824 |        24 | NonConforming | 2026-12-08 19:20:30.239
+ 37 | urn:uuid:33ca84dd-752b-4a09-b98e-b907da27ee93 |        24 | NonConforming | 2026-12-08 19:20:30.249
+ 38 | urn:uuid:cd410b7f-06f1-42a5-a051-54446400230c |        24 | NonConforming | 2026-12-08 19:20:30.26
+ 39 | urn:uuid:c17feefa-fe33-49d8-8efb-30d61fbf517e |        24 | NonConforming | 2026-12-08 19:20:30.27
+ 40 | urn:uuid:9cebacd8-41a4-4286-bbf0-90dccb5b3532 |        24 | NonConforming | 2026-12-08 19:20:30.278
+ 41 | urn:uuid:e761bbc4-eed4-4247-929d-218e48556853 |        24 | NonConforming | 2026-12-08 19:20:30.288
+(20 rows)
+

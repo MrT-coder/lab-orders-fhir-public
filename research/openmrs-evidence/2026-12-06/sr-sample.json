@@ -1,0 +1,232 @@
+{
+ "resourceType": "Bundle",
+ "id": "eb1b9b29-ac46-4b94-8291-03f71ec53e83",
+ "meta": {
+  "lastUpdated": "2026-12-06T18:55:40.516-05:00"
+ },
+ "type": "searchset",
+ "total": 335,
+ "link": [
+  {
+   "relation": "self",
+   "url": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest?_count=3"
+  },
+  {
+   "relation": "next",
+   "url": "http://localhost:8080/openmrs/ws/fhir2/R4?_getpages=16b0e75e-79d1-452a-b77a-477c0dc920e1&_getpagesoffset=3&_count=3&_bundletype=searchset"
+  }
+ ],
+ "entry": [
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/2399b3f0-50fb-492e-9687-b1d7d787da0e",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "2399b3f0-50fb-492e-9687-b1d7d787da0e",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>2399b3f0-50fb-492e-9687-b1d7d787da0e</td></tr><tr><td>Identifier:</td><td><div>ORD-1</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Hepatitis B Surface Antigen Test</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4\">Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4</a></td></tr><tr><td>Occurrence:</td><td>2025-12-07 19:32:28.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98\">Jake Doctor</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-1"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "159430AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Hepatitis B Surface Antigen Test"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "63557-3"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "159430"
+      },
+      {
+       "system": "http://snomed.info/sct/",
+       "code": "47758006"
+      }
+     ],
+     "text": "Hepatitis B Surface Antigen Test"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2025-12-07T19:32:28-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "doctor"
+     },
+     "display": "Jake Doctor"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/1357110b-fab1-4194-ab18-bb8f5194ca1c",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "1357110b-fab1-4194-ab18-bb8f5194ca1c",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>1357110b-fab1-4194-ab18-bb8f5194ca1c</td></tr><tr><td>Identifier:</td><td><div>ORD-2</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Hepatitis B serological test</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4\">Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4</a></td></tr><tr><td>Occurrence:</td><td>2025-12-07 19:32:28.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98\">Jake Doctor</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-2"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "161475AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Hepatitis B serological test"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "62871-9"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "161475"
+      }
+     ],
+     "text": "Hepatitis B serological test"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2025-12-07T19:32:28-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "doctor"
+     },
+     "display": "Jake Doctor"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/ServiceRequest/bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318</td></tr><tr><td>Identifier:</td><td><div>ORD-3</div></td></tr><tr><td>Status:</td><td>ACTIVE</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Code:</td><td>Sickling test only</td></tr><tr><td>Subject:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Patient/aed8fd3f-9efc-4884-a823-606209f58093\">Betty Williams (OpenMRS ID: 100000Y)</a></td></tr><tr><td>Encounter:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4\">Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4</a></td></tr><tr><td>Occurrence:</td><td>2025-12-07 19:32:28.0 - ?</td></tr><tr><td>Requester:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98\">Jake Doctor</a></td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "use": "usual",
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "PLAC",
+         "display": "Placer Identifier"
+        }
+       ]
+      },
+      "value": "ORD-3"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "code": "161431AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "display": "Sickling test only"
+      },
+      {
+       "system": "https://cielterminology.org",
+       "code": "161431"
+      },
+      {
+       "system": "http://snomed.info/sct/",
+       "code": "252289009"
+      }
+     ],
+     "text": "Sickling test only"
+    },
+    "subject": {
+     "reference": "Patient/aed8fd3f-9efc-4884-a823-606209f58093",
+     "type": "Patient",
+     "display": "Betty Williams (OpenMRS ID: 100000Y)"
+    },
+    "encounter": {
+     "reference": "Encounter/845ec64b-89dc-4d88-956a-ba1b4c08ccf4",
+     "type": "Encounter"
+    },
+    "occurrencePeriod": {
+     "start": "2025-12-07T19:32:28-05:00"
+    },
+    "requester": {
+     "reference": "Practitioner/705f5791-07a7-44b8-932f-a81f3526fc98",
+     "type": "Practitioner",
+     "identifier": {
+      "value": "doctor"
+     },
+     "display": "Jake Doctor"
+    }
+   }
+  }
+ ]
+}

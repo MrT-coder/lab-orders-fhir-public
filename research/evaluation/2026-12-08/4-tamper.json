@@ -1,0 +1,72 @@
+{
+  "measurement" : "Tamper test on a signed 20-test order, opened by the lab receiver",
+  "cases" : [ {
+    "id" : "X1",
+    "change" : "XML: one test replaced by another (Glucose LOINC 2345-7 by PSA 2857-1)",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "XML signature is not valid: Signature verification failed against the best candidate.", "XML signature does not cover the whole document", "PDF does not match the XML: SHA-256 differs" ]
+  }, {
+    "id" : "X2",
+    "change" : "XML: patient family name changed",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "XML signature is not valid: Signature verification failed against the best candidate.", "XML signature does not cover the whole document", "PDF does not match the XML: SHA-256 differs" ]
+  }, {
+    "id" : "X3",
+    "change" : "XML: last ServiceRequest entry removed",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "XML signature is not valid: Signature verification failed against the best candidate.", "XML signature does not cover the whole document", "PDF does not match the XML: SHA-256 differs" ]
+  }, {
+    "id" : "X4",
+    "change" : "XML: replaced by another order validly signed by the same doctor (PDF kept)",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "PDF does not match the XML: SHA-256 differs" ]
+  }, {
+    "id" : "P1",
+    "change" : "PDF: one byte inside the signed range changed",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "PDF signature is not valid: Best candidate validation failed : Unable to validate CMS Signature : message-digest attribute value does not match calculated value" ]
+  }, {
+    "id" : "P2",
+    "change" : "PDF: bytes appended after the signature (incremental update)",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "PDF signature does not cover the whole file" ]
+  }, {
+    "id" : "P3",
+    "change" : "PDF: replaced by the PDF of another order by the same doctor",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "PDF does not match the XML: SHA-256 differs" ]
+  }, {
+    "id" : "P4",
+    "change" : "PDF: same content re-signed with another key",
+    "refused" : true,
+    "reason" : "The order failed verification",
+    "problems" : [ "XML and PDF are signed by different certificates" ]
+  }, {
+    "id" : "E1",
+    "change" : "JWE: one ciphertext byte changed without the key",
+    "refused" : true,
+    "reason" : "Cannot decrypt the SHL file",
+    "problems" : [ "Cannot decrypt the SHL file" ]
+  }, {
+    "id" : "O1",
+    "change" : "Outer JSON: patient name changed (not part of the signed content)",
+    "refused" : false,
+    "signer" : "C=EC,O=Synthetic Clinic,CN=Synthetic Doctor",
+    "warnings" : [ ]
+  }, {
+    "id" : "S1",
+    "change" : "Whole order changed and re-signed, XML and PDF, by another key",
+    "refused" : false,
+    "signer" : "C=EC,O=Unknown,CN=Someone Else",
+    "warnings" : [ ]
+  } ],
+  "refused" : 9,
+  "total" : 11
+}

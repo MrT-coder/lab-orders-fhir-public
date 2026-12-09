@@ -1,0 +1,2 @@
+2026-12-08T14:07:57.460+0000 -- ERROR -- Class: EQAFhirExchangeScheduler, Method: takeInScoreReports, Error: External FHIR and authentication endpoints require HTTPS
+2026-12-08T14:08:22.460+0000 -- ERROR -- Class: FhirApiWorkFlowServiceImpl, Method: processWorkflow, Error: External FHIR and authentication endpoints require HTTPS

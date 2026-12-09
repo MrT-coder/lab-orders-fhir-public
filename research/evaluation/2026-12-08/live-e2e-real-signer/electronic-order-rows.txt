@@ -1,0 +1,24 @@
+ id |                  external_id                  | status_id |    status     |     order_timestamp     
+----+-----------------------------------------------+-----------+---------------+-------------------------
+ 42 | urn:uuid:73ec449b-651f-4ab5-8031-9daca9a763db |        21 | Entered       | 2026-12-09 04:14:29.2
+ 43 | urn:uuid:f77f090b-147c-4f6c-ab18-41acda2ca2e9 |        21 | Entered       | 2026-12-09 04:14:29.249
+ 44 | urn:uuid:7a53dc28-e7a9-4471-be1c-9f027856b6eb |        24 | NonConforming | 2026-12-09 04:14:29.261
+ 45 | urn:uuid:456c4818-93c9-46cf-9ee1-2f02673bb743 |        24 | NonConforming | 2026-12-09 04:14:29.273
+ 46 | urn:uuid:a99380eb-436a-4859-83fe-58e81dd45f37 |        24 | NonConforming | 2026-12-09 04:14:29.288
+ 47 | urn:uuid:e3bf4e49-f095-473a-9402-d4846a1afd55 |        24 | NonConforming | 2026-12-09 04:14:29.298
+ 48 | urn:uuid:bdfa18dc-f687-4661-b28f-a13f37d8f1d7 |        21 | Entered       | 2026-12-09 04:14:29.311
+ 49 | urn:uuid:bf16f820-403b-4bec-8c49-4349aed75c05 |        21 | Entered       | 2026-12-09 04:14:29.322
+ 50 | urn:uuid:d63283c4-f535-4a91-b927-31b7d261d580 |        21 | Entered       | 2026-12-09 04:14:29.331
+ 51 | urn:uuid:48a2533c-c43a-4e21-aea1-6af0ac1a6bb9 |        21 | Entered       | 2026-12-09 04:14:29.341
+ 52 | urn:uuid:c52e8acc-44f1-418b-9480-b940538f9f13 |        24 | NonConforming | 2026-12-09 04:14:29.348
+ 53 | urn:uuid:23809223-1574-4bf3-9ac4-3242fd835d6f |        24 | NonConforming | 2026-12-09 04:14:29.355
+ 54 | urn:uuid:d23b6c42-b9be-4996-be89-9f7fb0332808 |        24 | NonConforming | 2026-12-09 04:14:29.362
+ 55 | urn:uuid:a312e68b-8178-40df-a96f-cc89f51a59ed |        24 | NonConforming | 2026-12-09 04:14:29.369
+ 56 | urn:uuid:1c9a98de-1a5b-447f-9978-ae53938b9cbc |        24 | NonConforming | 2026-12-09 04:14:29.375
+ 57 | urn:uuid:3c34a7f7-9237-442c-8e11-2fcaec41985a |        24 | NonConforming | 2026-12-09 04:14:29.382
+ 58 | urn:uuid:2b82a412-f03b-4599-b757-755c4b8fae7b |        24 | NonConforming | 2026-12-09 04:14:29.39
+ 59 | urn:uuid:4af46b3c-e116-4d31-8e53-958b5376eaf7 |        24 | NonConforming | 2026-12-09 04:14:29.397
+ 60 | urn:uuid:26cfdc70-735f-4217-8354-844a3f822562 |        24 | NonConforming | 2026-12-09 04:14:29.406
+ 61 | urn:uuid:3b52252b-772e-423a-8d1f-254514352dc9 |        24 | NonConforming | 2026-12-09 04:14:29.414
+(20 rows)
+

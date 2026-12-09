@@ -1,0 +1,165 @@
+test_id,loinc,name
+1,,Transaminases GPT (37°C)
+2,,Transaminases G0T (37°C)
+3,2345-7,Glucose
+4,,Créatinine
+5,,Amylase
+6,,Albumine recherche miction
+7,,Cholestérol total
+8,,Cholestérol HDL
+9,,Triglycérides
+10,,Prolans (BHCG) urines de 24 h
+11,,Test urinaire de grossesse
+12,,Protéinurie sur bandelette
+13,,Numération des globules blancs
+14,,Numération des globules rouges
+15,718-7,Hémoglobine
+16,,Hémotocrite
+17,,Volume Globulaire Moyen
+18,,Teneur Corpusculaire Moyenne en Hémoglobine
+19,,Concentration Corpusculaire Moyenne en Hémoglobine
+20,,Plaquette
+21,,Polynucléaires Neutrophiles (%)
+22,,Polynucléaires Neutrophiles (Abs)
+23,,Polynucléaires Eosinophiles (%)
+24,,Polynucléaires Eosinophiles (Abs)
+25,,Polynucléaires basophiles (%)
+26,,Polynucléaires basophiles (Abs)
+27,736-9,Lymphocytes (%)
+28,731-0,Lymphocytes (Abs)
+29,5905-5,Monocytes (%)
+30,742-7,Monocytes (Abs)
+31,,Test rapide HIV
+32,,Test rapide HIV
+33,,Test rapide HIV
+34,,Dénombrement des lymphocytes CD4 (mm3)
+35,,Dénombrement des lymphocytes  CD4 (%)
+36,,HBs AG (antigén australia)
+37,,Mesure de la charge virale
+38,,Detection de la resistance aux antiretroviraux
+39,,Western blot VIH
+40,,Western blot VIH
+41,,Bioline
+42,,Bioline
+43,,Bioline
+44,,Genie III
+45,,Genie III
+46,,Genie III
+47,,Murex
+48,,Murex
+49,,Vironostika
+50,,Vironostika
+51,,P24 Ag
+52,,P24 Ag
+53,,Stat-Pak
+54,,Stat-Pak
+55,,Stat-Pak
+56,,Determine
+57,,Determine
+58,,Determine
+159,,Glycémie
+160,,Créatininémie
+161,,Transaminases ALTL
+168,,Vironostika
+169,,Murex
+170,,Integral
+172,,CD4
+173,,Génotypage
+174,,Viral Load
+175,,DNA PCR
+176,,Transaminases ASTL
+177,,GB
+178,,PLQ
+179,,Neut %
+180,,Lymph %
+181,,Mono %
+182,,Eo %
+183,,Baso %
+184,,HCT
+185,,CCMH
+186,,GR
+187,,Hb
+188,,VGM
+189,,TCMH
+190,,CD3 percentage count
+191,,CD4 percentage count
+192,,CD4 absolute count
+199,,Innolia
+301,94500-6,COVIDPCR
+302,94500-6,COVIDPCR
+303,94500-6,COVIDPCR
+304,94547-7,COVIDPCR
+305,94547-7,COVIDPCR
+306,94547-7,COVIDPCR
+307,94547-7,COVIDPCR
+308,7855-0,DENGUEPCR
+309,7855-0,DENGUEPCR
+310,7855-0,DENGUEPCR
+311,,HIVINFANTVIRALLOAD
+312,,HIVINFANTVIRALLOAD
+313,,HIVINFANTVIRALLOAD
+314,10351-5,HIVVIRALLOAD
+315,10351-5,HIVVIRALLOAD
+316,10351-5,HIVVIRALLOAD
+317,11011-4,HEPATITISCVIRALLOAD
+318,11011-4,HEPATITISCVIRALLOAD
+319,29615-2,HEPATITISBVIRALLOAD
+320,29615-2,HEPATITISBVIRALLOAD
+322,,Histopathology examination
+323,,test.AE1/AE3
+324,,test.Amacr
+325,,test.BCL2
+326,,test.BCL6
+327,,test.Ber Ep4
+328,,test.Calponin
+329,,test.Calretinin
+330,,test.CD10
+331,,test.CD15
+332,,test.CD20
+333,,test.CD22
+334,,test.CD3
+335,,test.CD30
+336,,test.CD34
+337,,test.CD45
+338,,test.CD5
+339,,test.CD56
+340,,test.CD7
+341,,test.CD79a
+342,,test.CD99
+343,,test.CDX-2
+344,,test.Cg A
+345,,test.CK20
+346,,test.CK5/6
+347,,test.CK7
+348,,test.Cyclin D1
+349,,test.Desmin
+350,,test.DOG1
+351,,test.E-Cad
+352,,test.EMA
+353,,test.ER
+354,,test.Gata3
+355,,test.GFAP
+356,,test.Hep Par1
+357,,test.HER2 ISH
+358,,test.HER2/neu
+359,,test.HMB45
+360,,test.Inhibin
+361,,test.KI-67
+362,,test.MUC2
+363,,test.MUM1
+364,,test.Myogenin
+365,,test.Napsin A
+366,,test.P16
+367,,test.P40
+368,,test.P53
+369,,test.P63
+370,,test.PAX5
+371,,test.PAX8
+372,,test.PR
+373,,test.S100
+374,,test.SMA
+375,,test.Synapto
+376,,test.TTF1
+377,,test.Thyroglobulin
+378,,test.WT1
+379,,test.Vimentin

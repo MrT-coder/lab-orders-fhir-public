@@ -1,0 +1,114 @@
+{
+ "resourceType": "Bundle",
+ "id": "b9ade1de-1ba1-40d3-8188-ef99358ddffa",
+ "meta": {
+  "lastUpdated": "2026-12-06T18:55:40.894-05:00"
+ },
+ "type": "searchset",
+ "total": 335,
+ "link": [
+  {
+   "relation": "self",
+   "url": "http://localhost:8080/openmrs/ws/fhir2/R4/Task?_count=3"
+  },
+  {
+   "relation": "next",
+   "url": "http://localhost:8080/openmrs/ws/fhir2/R4?_getpages=38a3bbbf-a3c0-4107-9a95-eff163c55804&_getpagesoffset=3&_count=3&_bundletype=searchset"
+  }
+ ],
+ "entry": [
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/Task/e5d041bc-3316-494d-a585-a98dd7027c82",
+   "resource": {
+    "resourceType": "Task",
+    "id": "e5d041bc-3316-494d-a585-a98dd7027c82",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>e5d041bc-3316-494d-a585-a98dd7027c82</td></tr><tr><td>Identifier:</td><td><div>e5d041bc-3316-494d-a585-a98dd7027c82</div></td></tr><tr><td>Based On:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/2399b3f0-50fb-492e-9687-b1d7d787da0e\">2399b3f0-50fb-492e-9687-b1d7d787da0e</a></td></tr><tr><td>Status:</td><td>COMPLETED</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Authored On:</td><td>06/12/2026</td></tr><tr><td>Last Modified:</td><td>06/12/2026</td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "system": "http://fhir.openmrs.org/ext/task/identifier",
+      "value": "e5d041bc-3316-494d-a585-a98dd7027c82"
+     }
+    ],
+    "basedOn": [
+     {
+      "reference": "2399b3f0-50fb-492e-9687-b1d7d787da0e",
+      "type": "ServiceRequest"
+     }
+    ],
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2026-12-06T18:39:33-05:00",
+    "lastModified": "2026-12-06T18:39:33-05:00"
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/Task/4eca23d8-d41c-4334-b76d-12da12747d70",
+   "resource": {
+    "resourceType": "Task",
+    "id": "4eca23d8-d41c-4334-b76d-12da12747d70",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>4eca23d8-d41c-4334-b76d-12da12747d70</td></tr><tr><td>Identifier:</td><td><div>4eca23d8-d41c-4334-b76d-12da12747d70</div></td></tr><tr><td>Based On:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/1357110b-fab1-4194-ab18-bb8f5194ca1c\">1357110b-fab1-4194-ab18-bb8f5194ca1c</a></td></tr><tr><td>Status:</td><td>COMPLETED</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Authored On:</td><td>06/12/2026</td></tr><tr><td>Last Modified:</td><td>06/12/2026</td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "system": "http://fhir.openmrs.org/ext/task/identifier",
+      "value": "4eca23d8-d41c-4334-b76d-12da12747d70"
+     }
+    ],
+    "basedOn": [
+     {
+      "reference": "1357110b-fab1-4194-ab18-bb8f5194ca1c",
+      "type": "ServiceRequest"
+     }
+    ],
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2026-12-06T18:39:33-05:00",
+    "lastModified": "2026-12-06T18:39:33-05:00"
+   }
+  },
+  {
+   "fullUrl": "http://localhost:8080/openmrs/ws/fhir2/R4/Task/398cb1ba-a5dd-48fe-88bf-402fb487dc21",
+   "resource": {
+    "resourceType": "Task",
+    "id": "398cb1ba-a5dd-48fe-88bf-402fb487dc21",
+    "meta": {
+     "versionId": "1796600373000",
+     "lastUpdated": "2026-12-06T18:39:33.000-05:00"
+    },
+    "text": {
+     "status": "generated",
+     "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"hapiPropertyTable\"><tbody><tr><td>Id:</td><td>398cb1ba-a5dd-48fe-88bf-402fb487dc21</td></tr><tr><td>Identifier:</td><td><div>398cb1ba-a5dd-48fe-88bf-402fb487dc21</div></td></tr><tr><td>Based On:</td><td><a href=\"http://localhost:8080/openmrs/ws/fhir2/R4/bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318\">bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318</a></td></tr><tr><td>Status:</td><td>COMPLETED</td></tr><tr><td>Intent:</td><td>ORDER</td></tr><tr><td>Authored On:</td><td>06/12/2026</td></tr><tr><td>Last Modified:</td><td>06/12/2026</td></tr></tbody></table></div>"
+    },
+    "identifier": [
+     {
+      "system": "http://fhir.openmrs.org/ext/task/identifier",
+      "value": "398cb1ba-a5dd-48fe-88bf-402fb487dc21"
+     }
+    ],
+    "basedOn": [
+     {
+      "reference": "bc5649fd-c0ba-4f88-b0f4-7c1e0fda3318",
+      "type": "ServiceRequest"
+     }
+    ],
+    "status": "completed",
+    "intent": "order",
+    "authoredOn": "2026-12-06T18:39:33-05:00",
+    "lastModified": "2026-12-06T18:39:33-05:00"
+   }
+  }
+ ]
+}
