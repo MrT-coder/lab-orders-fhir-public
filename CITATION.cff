@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "lab-orders-fhir: signed, patient-carried laboratory orders with HL7 FHIR and LOINC"
+abstract: "Proof of concept that issues laboratory orders as HL7 FHIR R4 documents with LOINC test codes, signs them with XAdES and PAdES, shares them through SMART Health Links, and imports them into an unmodified OpenELIS Global. Includes the paper and its evaluation on synthetic data."
+type: software
+authors:
+  - family-names: "Morales Llanganate"
+    given-names: "Josue Bladimir"
+    orcid: "https://orcid.org/0009-0004-2687-2314"
+    affiliation: "Independent researcher, Ecuador"
+repository-code: "https://github.com/MrT-coder/lab-orders-fhir-public"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-09"
+keywords:
+  - HL7 FHIR
+  - LOINC
+  - laboratory orders
+  - XAdES
+  - PAdES
+  - SMART Health Links
+  - OpenELIS
+  - Ecuador
